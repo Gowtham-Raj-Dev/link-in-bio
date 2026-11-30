@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/blog", newestPost, 0.8),
     ...BLOG_POSTS.map((post) => entry(`/blog/${post.slug}`, post.date, 0.7)),
     entry("/about", SITE_UPDATED, 0.5),
+    entry("/community", "2026-11-30", 0.6),
     entry("/contact", LEGAL_UPDATED, 0.4),
     entry("/privacy", LEGAL_UPDATED, 0.3),
     entry("/terms", LEGAL_UPDATED, 0.3),

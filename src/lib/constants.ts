@@ -427,4 +427,5 @@ export const NAV_LINKS = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "FAQ", href: "/#faq" },
   { label: "Blog", href: "/blog" },
+  { label: "Community", href: "/community" },
 ];

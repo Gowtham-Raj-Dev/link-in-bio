@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import RouteScrollReset from "@/components/RouteScrollReset";
 import { BRAND } from "@/lib/constants";
 import { ADSENSE_CLIENT, GA_MEASUREMENT_ID } from "@/lib/adsense";
 import Script from "next/script";
@@ -120,7 +121,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
         />
-        <Providers>{children}</Providers>
+        <Providers>
+          <RouteScrollReset />
+          {children}
+        </Providers>
         {/* Google Analytics — only once a measurement ID is set in src/lib/adsense.ts */}
         {GA_MEASUREMENT_ID ? (
           <>

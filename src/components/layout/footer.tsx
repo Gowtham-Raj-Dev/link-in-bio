@@ -23,6 +23,7 @@ const FOOTER_GROUPS = [
     links: [
       { label: "About", href: "/about" },
       { label: "Blog", href: "/blog" },
+      { label: "Community", href: "/community" },
       { label: "Contact", href: "/contact" },
     ],
   },

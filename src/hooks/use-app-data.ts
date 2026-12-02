@@ -69,7 +69,7 @@ export function useAppData() {
   const update = useCallback(
     (updater: (prev: AppData) => AppData) => {
       if (!user || !data) return;
-      const next = updater(data);
+      const next: AppData = { ...updater(data), updatedAt: new Date().toISOString() };
       
       // Optimistic update locally
       setData(next);

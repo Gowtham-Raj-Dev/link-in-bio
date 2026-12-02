@@ -31,10 +31,16 @@ export default function ThemesPage() {
   if (!ready || !data) return <div className="h-96 rounded-2xl skeleton" />;
 
   const selectTheme = (id: string) => {
-    update((prev) => ({ 
-      ...prev, 
+    update((prev) => ({
+      ...prev,
       themeId: id,
-      profile: { ...prev.profile, customBg: "" } // Clear custom background when picking a theme
+      profile: {
+        ...prev.profile,
+        customBg: "",
+        customColor: "",
+        bgOpacity: 0,
+        bgBlur: 0,
+      },
     }));
   };
 
@@ -147,7 +153,7 @@ export default function ThemesPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {activeTab === "colors" ? (
             THEMES.map((theme) => {
-              const active = data.themeId === theme.id && !data.profile.customBg?.includes("url(");
+              const active = data.themeId === theme.id && !data.profile.customBg;
               return (
                 <button
                   key={theme.id}

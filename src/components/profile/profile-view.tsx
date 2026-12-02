@@ -57,11 +57,14 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     bgValue = bgValue.replace(" center/cover no-repeat fixed", "");
   }
   const hasCustomBg = Boolean(profile.customBg);
-  const isImageOrGradient = bgValue.includes("url(") || bgValue.includes("gradient(");
+  const isUrlBg = bgValue.includes("url(");
   const layout = theme.layout === "cover" && hasCustomBg ? "center" : theme.layout;
 
-  const textColor = profile.customColor || theme.text;
-  const mutedColor = profile.customColor ? textColor : theme.muted;
+  const textColor = (hasCustomBg && profile.customColor) || theme.text;
+  const mutedColor = hasCustomBg && profile.customColor ? textColor : theme.muted;
+  const isTransparentBtn = theme.buttonBg === "transparent";
+  const btnText = hasCustomBg && isTransparentBtn ? textColor : theme.buttonText;
+  const btnBorder = hasCustomBg && isTransparentBtn ? `1px solid ${textColor}` : theme.buttonBorder;
   const bodyFont = profile.fontFamily ? `'${profile.fontFamily}', ${theme.font}` : theme.font;
   const headingFont = profile.fontFamily ? bodyFont : theme.headingFont || theme.font;
   const radius = SHAPE_RADIUS[theme.shape];
@@ -182,8 +185,8 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               className="flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-200 hover:-translate-y-0.5"
               style={{
                 background: theme.buttonBg,
-                color: theme.buttonText,
-                border: theme.buttonBorder,
+                color: btnText,
+                border: btnBorder,
                 backdropFilter: blur,
                 WebkitBackdropFilter: blur,
               }}
@@ -201,7 +204,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       {links.length === 0 && (
         <p
           className="py-6 text-center text-sm"
-          style={{ color: mutedColor, border: theme.buttonBorder, borderRadius: radius }}
+          style={{ color: mutedColor, border: btnBorder, borderRadius: radius }}
         >
           No links yet. Add some from your dashboard.
         </p>
@@ -233,7 +236,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
                 className={`overflow-hidden ${animClass}`}
                 style={{
                   borderRadius: theme.shape === "pill" ? "20px" : radius,
-                  border: theme.buttonBorder,
+                  border: btnBorder,
                   background: theme.buttonBg,
                   boxShadow: theme.buttonShadow,
                 }}
@@ -261,8 +264,8 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               className={`profile-link group relative flex min-h-[60px] w-full items-center gap-3 py-2 pl-2 pr-4 ${animClass}`}
               style={{
                 background: theme.buttonBg,
-                color: theme.buttonText,
-                border: theme.buttonBorder,
+                color: btnText,
+                border: btnBorder,
                 borderRadius: radius,
                 boxShadow: theme.buttonShadow,
                 backdropFilter: blur,
@@ -301,10 +304,10 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       {settings.showPrivacyBadge && (
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
-          style={{ background: theme.buttonBg, color: mutedColor, border: theme.buttonBorder }}
+          style={{ background: theme.buttonBg, color: btnText, border: btnBorder }}
         >
-          <ShieldCheck className="h-3 w-3" />
-          Privacy-first page
+          <ShieldCheck className="h-3 w-3 opacity-80" />
+          <span className="opacity-85">Privacy-first page</span>
         </span>
       )}
       <Link
@@ -318,33 +321,38 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     </div>
   );
 
-  const bgStyle: React.CSSProperties = {
-    ...(isImageOrGradient ? { backgroundImage: bgValue } : { backgroundColor: bgValue }),
-    backgroundPosition: profile.bgPosition || "center",
-    backgroundSize: "cover",
-    backgroundRepeat: "no-repeat",
-  };
+  const bgStyle: React.CSSProperties = isUrlBg
+    ? {
+        backgroundColor: "#09090b",
+        backgroundImage: bgValue,
+        backgroundPosition: profile.bgPosition || "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }
+    : {
+        background: bgValue,
+      };
   // The live page pins the background to the screen (a fixed layer, which
   // also works on iOS); the editor preview keeps it inside the phone frame.
   const layerPos = preview ? "absolute" : "fixed";
 
   return (
     <div
-      className="relative isolate flex min-h-full w-full flex-col items-center"
+      className={`relative isolate flex w-full flex-col items-center ${preview ? "min-h-full" : "min-h-screen flex-1"}`}
       style={{ color: textColor, fontFamily: bodyFont }}
     >
       <link rel="stylesheet" href={PROFILE_FONTS_URL} />
 
-      <div className={`${layerPos} inset-0 -z-10`} style={bgStyle} />
+      <div className={`${layerPos} pointer-events-none inset-0 -z-10`} style={bgStyle} />
       {!hasCustomBg && theme.pattern && (
         <div
-          className={`${layerPos} inset-0 -z-10`}
+          className={`${layerPos} pointer-events-none inset-0 -z-10`}
           style={{ backgroundImage: theme.pattern, backgroundSize: "18px 18px" }}
         />
       )}
       {(profile.bgOpacity || profile.bgBlur) && hasCustomBg ? (
         <div
-          className={`${layerPos} inset-0 -z-10`}
+          className={`${layerPos} pointer-events-none inset-0 -z-10`}
           style={{
             backgroundColor: profile.bgOpacity ? `rgba(0,0,0,${profile.bgOpacity / 100})` : "transparent",
             backdropFilter: profile.bgBlur ? `blur(${profile.bgBlur}px)` : undefined,
@@ -352,7 +360,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
           }}
         />
       ) : null}
-      <div className={`${layerPos} inset-0 -z-10`}>
+      <div className={`${layerPos} pointer-events-none inset-0 -z-10`}>
         <BackgroundEffects themeId={data.themeId} style={profile.backgroundStyle} />
       </div>
 
@@ -365,7 +373,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       <div
         className={
           layout === "card"
-            ? "relative w-full max-w-[460px] px-4 pb-10 pt-8"
+            ? "relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12"
             : layout === "cover"
               ? "relative w-full max-w-[460px] px-5 pb-10"
               : "relative w-full max-w-[460px] px-5 pb-10 pt-12"

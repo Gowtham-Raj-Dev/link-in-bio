@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { PreviewFrame } from "@/components/profile/preview-frame";
+import { useToast } from "@/components/ui/toast";
 import { useAppData } from "@/hooks/use-app-data";
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import type { SocialLinks } from "@/lib/types";
 
 export default function SocialsPage() {
   const { data, ready, update } = useAppData();
+  const { showToast } = useToast();
   const [socials, setSocials] = useState<SocialLinks>({});
   const [saved, setSaved] = useState(false);
 
@@ -25,6 +27,7 @@ export default function SocialsPage() {
   const handleSave = () => {
     update((prev) => ({ ...prev, socials }));
     setSaved(true);
+    showToast("Social links updated", "Saved");
     setTimeout(() => setSaved(false), 2000);
   };
 

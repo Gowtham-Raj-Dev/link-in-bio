@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Modal } from "@/components/ui/modal";
+import { useToast } from "@/components/ui/toast";
 import { PrivacyNotice } from "@/components/marketing/privacy-notice";
 import { useAppData } from "@/hooks/use-app-data";
 import { useAuth } from "@/lib/auth-context";
@@ -34,15 +35,20 @@ const TOGGLES: { key: keyof UserSettings; label: string; desc: string }[] = [
 export default function SettingsPage() {
   const { user } = useAuth();
   const { data, ready, update } = useAppData();
+  const { showToast } = useToast();
   const [confirmClear, setConfirmClear] = useState(false);
 
   if (!ready || !data) return <div className="h-96 rounded-2xl skeleton" />;
 
-  const toggle = (key: keyof UserSettings) =>
+  const toggle = (key: keyof UserSettings) => {
+    const label = TOGGLES.find((t) => t.key === key)?.label ?? "Preference";
+    const nextVal = !data.settings[key];
     update((prev) => ({
       ...prev,
       settings: { ...prev.settings, [key]: !prev.settings[key] },
     }));
+    showToast(`${label} ${nextVal ? "enabled" : "disabled"}`);
+  };
 
   const handleExport = () => {
     if (!user) return;
@@ -106,6 +112,7 @@ export default function SettingsPage() {
               id="seoTitle"
               value={data.settings.seoTitle || ""}
               onChange={(e) => update((prev) => ({ ...prev, settings: { ...prev.settings, seoTitle: e.target.value } }))}
+              onBlur={() => showToast("SEO meta title updated")}
               placeholder="My Awesome Profile"
             />
           </div>
@@ -115,6 +122,7 @@ export default function SettingsPage() {
               id="seoDesc"
               value={data.settings.seoDescription || ""}
               onChange={(e) => update((prev) => ({ ...prev, settings: { ...prev.settings, seoDescription: e.target.value } }))}
+              onBlur={() => showToast("SEO meta description updated")}
               placeholder="Check out my links and social media!"
             />
           </div>

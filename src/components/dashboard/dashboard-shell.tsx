@@ -103,7 +103,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               signOut();
             }
           }}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-500/10"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-500/10"
         >
           <LogOut className="h-[18px] w-[18px]" />
           Sign out
@@ -128,7 +128,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           />
           <aside className="absolute inset-y-0 left-0 w-64 border-r border-border bg-card">
             <button
-              className="absolute right-3 top-4 rounded-lg p-1.5 hover:bg-muted"
+              className="absolute right-3 top-4 cursor-pointer rounded-lg p-1.5 hover:bg-muted"
               onClick={() => setMobileOpen(false)}
             >
               <X className="h-5 w-5" />
@@ -140,10 +140,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1 flex-col lg:pl-64">
         {/* Top bar */}
-        <header className="fixed left-0 right-0 top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/80 px-5 backdrop-blur lg:left-64">
+        <header className="fixed left-0 right-0 top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur lg:left-64">
           <div className="flex items-center gap-3">
             <button
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border lg:hidden"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
@@ -159,7 +159,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               Live Analytics Active
             </Link>
             <button 
-              className="flex items-center justify-center rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 lg:hidden"
+              className="flex cursor-pointer items-center justify-center rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 lg:hidden"
               onClick={() => setPreviewOpen(true)}
             >
               <Eye className="mr-1.5 h-4 w-4" />

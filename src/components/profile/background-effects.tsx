@@ -3,11 +3,19 @@
 import { motion } from "framer-motion";
 import { getTheme } from "@/lib/themes";
 
-export function BackgroundEffects({ themeId, style }: { themeId: string, style?: "solid" | "bubbles" | "dots" | "waves" }) {
+export function BackgroundEffects({
+  themeId,
+  style,
+  accentColor,
+}: {
+  themeId: string;
+  style?: "solid" | "bubbles" | "dots" | "waves";
+  accentColor?: string;
+}) {
   if (!style || style === "solid") return null;
 
   const theme = getTheme(themeId);
-  const color = theme.accent;
+  const color = accentColor || theme.accent;
 
   if (style === "dots") {
     return (

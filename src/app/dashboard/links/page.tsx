@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Icon } from "@/components/ui/icon";
+import { useToast } from "@/components/ui/toast";
 import { PreviewFrame } from "@/components/profile/preview-frame";
 import { useAppData } from "@/hooks/use-app-data";
 import { getFirebaseDb } from "@/lib/firebase";
@@ -33,6 +34,7 @@ import type { LinkItem } from "@/lib/types";
 
 export default function LinksPage() {
   const { data, ready, update } = useAppData();
+  const { showToast } = useToast();
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [editing, setEditing] = useState<LinkItem | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -75,6 +77,7 @@ export default function LinksPage() {
     const oldIndex = links.findIndex((l) => l.id === active.id);
     const newIndex = links.findIndex((l) => l.id === over.id);
     persist(arrayMove(links, oldIndex, newIndex));
+    showToast("Link order updated");
   };
 
   const openAdd = () => {
@@ -98,12 +101,16 @@ export default function LinksPage() {
         ? links.map((l) => (l.id === editing.id ? editing : l))
         : [...links, editing]
     );
+    showToast(exists ? `Updated "${editing.title}"` : `Added "${editing.title}"`, "Saved");
     setModalOpen(false);
     setEditing(null);
   };
 
-  const deleteLink = (id: string) =>
+  const deleteLink = (id: string) => {
+    const target = links.find((l) => l.id === id);
     persist(links.filter((l) => l.id !== id));
+    showToast(target ? `Removed "${target.title}"` : "Link removed");
+  };
 
   const addSampleLinks = () => {
     const samples: LinkItem[] = [
@@ -119,6 +126,7 @@ export default function LinksPage() {
       { id: createId(), title: "Store", url: "https://example.com/store", icon: "ShoppingCart", animation: "none", type: "link" }
     ];
     persist([...links, ...samples]);
+    showToast("Sample links added to your page", "Added");
   };
 
   return (

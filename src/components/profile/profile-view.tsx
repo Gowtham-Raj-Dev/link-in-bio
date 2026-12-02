@@ -5,13 +5,13 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Globe, MapPin, ShieldCheck } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/brand/brand-icon";
-import { getTheme, PROFILE_FONTS_URL, SHAPE_RADIUS } from "@/lib/themes";
+import { getTheme, PROFILE_FONTS_URL, SHAPE_RADIUS, type Theme } from "@/lib/themes";
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
 import { getFirebaseDb } from "@/lib/firebase";
 import { doc, setDoc, increment } from "firebase/firestore";
 import { BackgroundEffects } from "./background-effects";
-import type { AppData, SocialPlatform } from "@/lib/types";
+import type { AppData, CustomThemeConfig, SocialPlatform } from "@/lib/types";
 
 interface ProfileViewProps {
   data: AppData;
@@ -54,10 +54,70 @@ function isLightHex(color: string): boolean {
   return luminance > 0.62;
 }
 
+function hexToRgba(hex: string, alpha: number): string {
+  const m = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return hex;
+  let h = m[1];
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
+  const background =
+    ct.bgType === "gradient"
+      ? `linear-gradient(${ct.bgAngle}deg, ${ct.bgColor} 0%, ${ct.bgGradientTo} 100%)`
+      : ct.bgColor;
+
+  const isLightText = isLightHex(ct.textColor);
+  const dotColor = isLightText ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.14)";
+  const gridColor = isLightText ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
+  const pattern =
+    ct.pattern === "dots"
+      ? `radial-gradient(${dotColor} 1px, transparent 1.2px)`
+      : ct.pattern === "grid"
+        ? `linear-gradient(${gridColor} 1px, transparent 1px), linear-gradient(90deg, ${gridColor} 1px, transparent 1px)`
+        : undefined;
+
+  const buttonShadow =
+    ct.buttonShadow === "soft"
+      ? "0 10px 24px -14px rgba(0,0,0,0.35)"
+      : ct.buttonShadow === "glow"
+        ? `0 0 22px -6px ${ct.accentColor}`
+        : ct.buttonShadow === "hard"
+          ? `4px 4px 0 ${ct.buttonBorder}`
+          : undefined;
+
+  return {
+    ...base,
+    tag: isLightHex(ct.bgColor) ? "Light" : "Dark",
+    layout: ct.layout,
+    background,
+    pattern,
+    cover: `linear-gradient(125deg, ${ct.coverColor} 0%, ${ct.coverGradientTo} 100%)`,
+    card: hexToRgba(ct.cardBg, Math.max(0.15, Math.min(1, ct.cardOpacity / 100))),
+    cardBorder: `1px solid ${hexToRgba(ct.buttonBorder, 0.45)}`,
+    text: ct.textColor,
+    muted: ct.mutedColor,
+    buttonBg: ct.buttonBg,
+    buttonText: ct.buttonText,
+    buttonBorder: ct.buttonShadow === "hard" ? `2px solid ${ct.buttonBorder}` : `1px solid ${ct.buttonBorder}`,
+    buttonShadow,
+    iconBg: ct.iconBg,
+    accent: ct.accentColor,
+    avatarRing: `0 0 0 3px ${ct.accentColor}`,
+  };
+}
+
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
 export function ProfileView({ data, preview = false }: ProfileViewProps) {
-  const theme = getTheme(data.themeId);
+  const baseTheme = getTheme(data.themeId);
   const { profile, links, socials, settings } = data;
+  const theme = profile.customTheme?.enabled
+    ? resolveCustomTheme(baseTheme, profile.customTheme)
+    : baseTheme;
   const target = settings.openLinksInNewTab ? "_blank" : undefined;
 
   const activeSocials = SOCIAL_PLATFORMS.filter(
@@ -454,7 +514,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
         />
       ) : null}
       <div className={`${layerPos} pointer-events-none inset-0 -z-10`}>
-        <BackgroundEffects themeId={data.themeId} style={profile.backgroundStyle} />
+        <BackgroundEffects themeId={data.themeId} style={profile.backgroundStyle} accentColor={accent} />
       </div>
 
       {layout === "cover" && (

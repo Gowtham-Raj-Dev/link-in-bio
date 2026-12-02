@@ -28,9 +28,11 @@ export function Navbar() {
       <div
         className={cn(
           "mx-auto w-full max-w-6xl rounded-2xl border transition-all duration-300",
-          scrolled || mobileOpen
-            ? "glass-strong border-border shadow-lg shadow-black/5"
-            : "border-transparent bg-transparent"
+          mobileOpen
+            ? "border-border bg-card shadow-2xl shadow-black/25"
+            : scrolled
+              ? "glass-strong border-border shadow-lg shadow-black/5"
+              : "border-transparent bg-transparent"
         )}
       >
         <nav

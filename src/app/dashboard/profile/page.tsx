@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { PreviewFrame } from "@/components/profile/preview-frame";
 import { Modal } from "@/components/ui/modal";
+import { useToast } from "@/components/ui/toast";
 import { useAppData } from "@/hooks/use-app-data";
 import { useAuth } from "@/lib/auth-context";
 import { isUsernameAvailable } from "@/lib/storage";
@@ -21,6 +22,7 @@ const BIO_MAX = 160;
 export default function ProfilePage() {
   const { user } = useAuth();
   const { data, ready, update } = useAppData();
+  const { showToast } = useToast();
   const [form, setForm] = useState<ProfileData | null>(null);
   const [saved, setSaved] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -105,6 +107,7 @@ export default function ProfilePage() {
     update((prev) => ({ ...prev, profile: form }));
     clearClaimedUsername();
     setSaved(true);
+    showToast("Profile details saved", "Saved");
     setTimeout(() => setSaved(false), 2000);
   };
 

@@ -1,6 +1,28 @@
 /** Core data model. Everything here is persisted to the browser's
  *  localStorage only — nothing is sent to a server (MVP rule). */
 
+export interface CustomThemeConfig {
+  enabled: boolean;
+  layout: "center" | "cover" | "card";
+  bgType: "solid" | "gradient";
+  bgColor: string;
+  bgGradientTo: string;
+  bgAngle: number;
+  pattern: "none" | "dots" | "grid";
+  coverColor: string;
+  coverGradientTo: string;
+  cardBg: string;
+  cardOpacity: number;
+  textColor: string;
+  mutedColor: string;
+  buttonBg: string;
+  buttonText: string;
+  buttonBorder: string;
+  buttonShadow: "none" | "soft" | "glow" | "hard";
+  iconBg: string;
+  accentColor: string;
+}
+
 export interface ProfileData {
   avatar: string; // data URL or remote URL
   displayName: string;
@@ -22,6 +44,7 @@ export interface ProfileData {
   desktopLayout?: "split" | "bento" | "centered"; // Desktop layout mode (mobile always stacks)
   cardColumns?: 1 | 2; // Desktop link grid columns
   accentColor?: string; // Optional custom button/accent tint
+  customTheme?: CustomThemeConfig; // User-designed custom theme
 }
 
 export interface LinkItem {

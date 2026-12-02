@@ -16,6 +16,12 @@ export interface ProfileData {
   bgBlur?: number; // Background blur (0-20px)
   bgPosition?: string; // Background image alignment (e.g. '50% 50%')
   uploadedBgImages?: string[]; // Up to 5 user-uploaded background images
+  buttonShape?: "pill" | "rounded" | "square"; // Optional override for button corners
+  buttonStyle?: "default" | "solid" | "glass" | "outline"; // Optional override for button surface
+  avatarShape?: "circle" | "rounded"; // Avatar frame style
+  desktopLayout?: "split" | "bento" | "centered"; // Desktop layout mode (mobile always stacks)
+  cardColumns?: 1 | 2; // Desktop link grid columns
+  accentColor?: string; // Optional custom button/accent tint
 }
 
 export interface LinkItem {

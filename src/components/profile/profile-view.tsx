@@ -40,6 +40,20 @@ function embedFor(url: string): string | null {
   return null;
 }
 
+function isLightHex(color: string): boolean {
+  const m = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return false;
+  let hex = m[1];
+  if (hex.length === 3) {
+    hex = hex.split("").map((c) => c + c).join("");
+  }
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62;
+}
+
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
 export function ProfileView({ data, preview = false }: ProfileViewProps) {
   const theme = getTheme(data.themeId);
@@ -59,16 +73,57 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
   const hasCustomBg = Boolean(profile.customBg);
   const isUrlBg = bgValue.includes("url(");
   const layout = theme.layout === "cover" && hasCustomBg ? "center" : theme.layout;
+  const desktopMode = preview ? "centered" : profile.desktopLayout || "split";
+  const isDesktopSplit = !preview && desktopMode === "split";
+  const isDesktopBento = !preview && desktopMode === "bento";
 
   const textColor = (hasCustomBg && profile.customColor) || theme.text;
   const mutedColor = hasCustomBg && profile.customColor ? textColor : theme.muted;
-  const isTransparentBtn = theme.buttonBg === "transparent";
-  const btnText = hasCustomBg && isTransparentBtn ? textColor : theme.buttonText;
-  const btnBorder = hasCustomBg && isTransparentBtn ? `1px solid ${textColor}` : theme.buttonBorder;
+  const accent = profile.accentColor || theme.accent;
+  const isLightTheme = theme.tag === "Light" && !hasCustomBg;
+
+  const shape = profile.buttonShape || theme.shape;
+  const radius = SHAPE_RADIUS[shape];
+  const buttonStyleMode = profile.buttonStyle || "default";
+
+  let btnBg = theme.buttonBg;
+  let btnText = hasCustomBg && theme.buttonBg === "transparent" ? textColor : theme.buttonText;
+  let btnBorder = hasCustomBg && theme.buttonBg === "transparent" ? `1px solid ${textColor}` : theme.buttonBorder;
+  let btnShadow = theme.buttonShadow;
+  let iconBg = theme.iconBg;
+  let blur = theme.glass ? "blur(14px)" : undefined;
+
+  if (buttonStyleMode === "solid") {
+    const lightAccent = isLightHex(accent);
+    btnBg = accent;
+    btnText = lightAccent ? "#111111" : "#ffffff";
+    btnBorder = `1px solid ${accent}`;
+    btnShadow = `0 10px 24px -14px ${accent}`;
+    iconBg = lightAccent ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.18)";
+    blur = undefined;
+  } else if (buttonStyleMode === "glass") {
+    btnBg = isLightTheme ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.10)";
+    btnText = textColor;
+    btnBorder = isLightTheme ? "1px solid rgba(255,255,255,0.85)" : "1px solid rgba(255,255,255,0.18)";
+    btnShadow = "0 8px 24px -14px rgba(0,0,0,0.28)";
+    iconBg = isLightTheme ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.14)";
+    blur = "blur(16px)";
+  } else if (buttonStyleMode === "outline") {
+    const stroke = profile.accentColor || (hasCustomBg ? textColor : theme.text);
+    btnBg = "transparent";
+    btnText = textColor;
+    btnBorder = `1.5px solid ${stroke}`;
+    btnShadow = undefined;
+    iconBg = "transparent";
+    blur = undefined;
+  }
+
   const bodyFont = profile.fontFamily ? `'${profile.fontFamily}', ${theme.font}` : theme.font;
   const headingFont = profile.fontFamily ? bodyFont : theme.headingFont || theme.font;
-  const radius = SHAPE_RADIUS[theme.shape];
-  const blur = theme.glass ? "blur(14px)" : undefined;
+  const avatarRoundedClass = profile.avatarShape === "rounded" ? "rounded-3xl" : "rounded-full";
+  const avatarRingStyle = profile.accentColor
+    ? `0 0 0 3px ${profile.accentColor}`
+    : theme.avatarRing;
 
   const Wrapper = preview ? "div" : motion.div;
   const itemProps = (i: number) =>
@@ -104,22 +159,29 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     .slice(0, 2)
     .toUpperCase();
 
-  const avatarSize = layout === "cover" ? "h-24 w-24" : "h-[88px] w-[88px]";
+  const avatarSize =
+    layout === "cover"
+      ? isDesktopSplit
+        ? "h-24 w-24 lg:h-28 lg:w-28"
+        : "h-24 w-24"
+      : isDesktopSplit
+        ? "h-[88px] w-[88px] lg:h-28 lg:w-28"
+        : "h-[88px] w-[88px]";
   const avatar = profile.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={profile.avatar}
       alt={profile.displayName || "Profile photo"}
-      className={`${avatarSize} shrink-0 rounded-full object-cover`}
-      style={{ boxShadow: theme.avatarRing }}
+      className={`${avatarSize} shrink-0 ${avatarRoundedClass} object-cover`}
+      style={{ boxShadow: avatarRingStyle }}
     />
   ) : (
     <div
-      className={`${avatarSize} flex shrink-0 items-center justify-center rounded-full text-2xl font-bold`}
+      className={`${avatarSize} flex shrink-0 items-center justify-center ${avatarRoundedClass} text-2xl font-bold ${isDesktopSplit ? "lg:text-3xl" : ""}`}
       style={{
-        boxShadow: theme.avatarRing,
-        background: theme.iconBg === "transparent" ? theme.buttonBg : theme.iconBg,
-        color: theme.accent === textColor ? textColor : theme.accent,
+        boxShadow: avatarRingStyle,
+        background: iconBg === "transparent" ? btnBg : iconBg,
+        color: buttonStyleMode === "solid" ? btnText : accent === textColor ? textColor : accent,
         fontFamily: headingFont,
       }}
     >
@@ -128,11 +190,15 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
   );
 
   const header = (
-    <div className="flex flex-col items-center text-center">
-      {layout === "cover" ? <div className="-mt-12">{avatar}</div> : avatar}
+    <div className={`flex flex-col items-center text-center ${isDesktopSplit ? "lg:items-start lg:text-left" : ""}`}>
+      {layout === "cover" ? (
+        <div className={isDesktopSplit ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
+      ) : (
+        avatar
+      )}
 
       <h1
-        className="mt-4 text-[26px] font-bold leading-tight tracking-tight"
+        className={`mt-4 text-[26px] font-bold leading-tight tracking-tight ${isDesktopSplit ? "lg:text-[32px]" : ""}`}
         style={{ fontFamily: headingFont }}
       >
         {profile.displayName || "Your Name"}
@@ -143,13 +209,15 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
         </p>
       )}
       {profile.bio && (
-        <p className="mt-3 max-w-[22rem] whitespace-pre-line text-[14.5px] leading-relaxed opacity-90">
+        <p
+          className={`mt-3 max-w-[22rem] whitespace-pre-line text-[14.5px] leading-relaxed opacity-90 ${isDesktopSplit ? "lg:text-[15px]" : ""}`}
+        >
           {profile.bio}
         </p>
       )}
       {(profile.location || profile.website) && (
         <div
-          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium"
+          className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium ${isDesktopSplit ? "lg:justify-start" : ""}`}
           style={{ color: mutedColor }}
         >
           {profile.location && (
@@ -173,7 +241,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       )}
 
       {settings.showSocialIcons && activeSocials.length > 0 && (
-        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+        <div className={`mt-5 flex flex-wrap justify-center gap-2.5 ${isDesktopSplit ? "lg:justify-start" : ""}`}>
           {activeSocials.map((s) => (
             <a
               key={s.key}
@@ -184,7 +252,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               aria-label={s.label}
               className="flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-200 hover:-translate-y-0.5"
               style={{
-                background: theme.buttonBg,
+                background: btnBg,
                 color: btnText,
                 border: btnBorder,
                 backdropFilter: blur,
@@ -199,11 +267,22 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     </div>
   );
 
+  const linkCount = links.filter((l) => l.type !== "header").length;
+  const useDesktopTwoCols =
+    !preview &&
+    desktopMode !== "centered" &&
+    (profile.cardColumns === 2 ||
+      (profile.cardColumns === undefined && (isDesktopBento ? linkCount >= 2 : linkCount >= 4)));
+
   const linkList = (
-    <div className="mt-7 flex flex-col gap-3">
+    <div
+      className={`mt-7 flex flex-col gap-3 ${
+        isDesktopSplit ? "lg:mt-0" : ""
+      } ${useDesktopTwoCols ? "lg:grid lg:grid-cols-2 lg:gap-3.5" : ""}`}
+    >
       {links.length === 0 && (
         <p
-          className="py-6 text-center text-sm"
+          className={`py-6 text-center text-sm ${useDesktopTwoCols ? "lg:col-span-2" : ""}`}
           style={{ color: mutedColor, border: btnBorder, borderRadius: radius }}
         >
           No links yet. Add some from your dashboard.
@@ -212,7 +291,11 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       {links.map((link, i) => {
         if (link.type === "header") {
           return (
-            <Wrapper key={link.id} {...itemProps(i)} className="flex items-center gap-3 pb-1 pt-4">
+            <Wrapper
+              key={link.id}
+              {...itemProps(i)}
+              className={`flex items-center gap-3 pb-1 pt-4 ${useDesktopTwoCols ? "lg:col-span-2" : ""}`}
+            >
               <span className="h-px flex-1 opacity-30" style={{ background: textColor }} />
               <h2
                 className="text-[11px] font-bold uppercase tracking-[0.18em]"
@@ -231,20 +314,24 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
 
         if (embedUrl) {
           return (
-            <Wrapper key={link.id} {...itemProps(i)}>
+            <Wrapper
+              key={link.id}
+              {...itemProps(i)}
+              className={useDesktopTwoCols ? "lg:col-span-2" : undefined}
+            >
               <div
                 className={`overflow-hidden ${animClass}`}
                 style={{
-                  borderRadius: theme.shape === "pill" ? "20px" : radius,
+                  borderRadius: shape === "pill" ? "20px" : radius,
                   border: btnBorder,
-                  background: theme.buttonBg,
-                  boxShadow: theme.buttonShadow,
+                  background: btnBg,
+                  boxShadow: btnShadow,
                 }}
               >
                 <iframe
                   src={embedUrl}
                   title={link.title || "Embedded media"}
-                  className="h-[180px] w-full"
+                  className="h-[180px] w-full lg:h-[220px]"
                   frameBorder="0"
                   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                   loading="lazy"
@@ -261,13 +348,15 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               target={target}
               rel="noopener noreferrer"
               onClick={() => handleLinkClick(link.id)}
-              className={`profile-link group relative flex min-h-[60px] w-full items-center gap-3 py-2 pl-2 pr-4 ${animClass}`}
+              className={`profile-link group relative flex min-h-[60px] w-full items-center gap-3 py-2 pl-2 pr-4 ${
+                isDesktopSplit || isDesktopBento ? "lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5" : ""
+              } ${animClass}`}
               style={{
-                background: theme.buttonBg,
+                background: btnBg,
                 color: btnText,
                 border: btnBorder,
                 borderRadius: radius,
-                boxShadow: theme.buttonShadow,
+                boxShadow: btnShadow,
                 backdropFilter: blur,
                 WebkitBackdropFilter: blur,
               }}
@@ -275,8 +364,8 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               <span
                 className="flex h-11 w-11 shrink-0 items-center justify-center"
                 style={{
-                  background: theme.iconBg,
-                  borderRadius: theme.shape === "pill" ? "9999px" : theme.shape === "rounded" ? "12px" : "4px",
+                  background: iconBg,
+                  borderRadius: shape === "pill" ? "9999px" : shape === "rounded" ? "12px" : "4px",
                 }}
               >
                 <Icon name={link.icon} className="h-5 w-5" />
@@ -299,12 +388,16 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     </div>
   );
 
-  const footer = (
-    <div className="mt-10 flex flex-col items-center gap-3 text-center">
+  const renderFooter = (extraClass = "") => (
+    <div
+      className={`mt-10 flex flex-col items-center gap-3 text-center ${
+        isDesktopSplit ? "lg:mt-8 lg:items-start lg:text-left" : ""
+      } ${extraClass}`}
+    >
       {settings.showPrivacyBadge && (
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
-          style={{ background: theme.buttonBg, color: btnText, border: btnBorder }}
+          style={{ background: btnBg, color: btnText, border: btnBorder }}
         >
           <ShieldCheck className="h-3 w-3 opacity-80" />
           <span className="opacity-85">Privacy-first page</span>
@@ -365,7 +458,10 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       </div>
 
       {layout === "cover" && (
-        <div className="relative h-36 w-full shrink-0 overflow-hidden" style={{ background: theme.cover }}>
+        <div
+          className={`relative h-36 w-full shrink-0 overflow-hidden ${!preview && desktopMode !== "centered" ? "lg:h-52" : ""}`}
+          style={{ background: theme.cover }}
+        >
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_80%_0%,rgba(255,255,255,0.35),transparent_60%)]" />
         </div>
       )}
@@ -373,15 +469,27 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       <div
         className={
           layout === "card"
-            ? "relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12"
+            ? `relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12 ${
+                isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10" : ""
+              }`
             : layout === "cover"
-              ? "relative w-full max-w-[460px] px-5 pb-10"
-              : "relative w-full max-w-[460px] px-5 pb-10 pt-12"
+              ? `relative w-full max-w-[460px] px-5 pb-10 ${
+                  isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:pb-14" : ""
+                }`
+              : `relative my-auto w-full max-w-[460px] px-5 pb-10 pt-12 ${
+                  isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:py-14" : ""
+                }`
         }
       >
         {layout === "card" ? (
           <div
-            className="px-5 pb-6 pt-8 sm:px-7"
+            className={`px-5 pb-6 pt-8 sm:px-7 ${
+              isDesktopSplit
+                ? "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-10 lg:p-10"
+                : isDesktopBento
+                  ? "lg:p-10"
+                  : ""
+            }`}
             style={{
               background: theme.card,
               border: theme.cardBorder,
@@ -391,15 +499,46 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               boxShadow: "0 30px 60px -30px rgba(0,0,0,0.5)",
             }}
           >
-            {header}
-            {linkList}
-            {footer}
+            {isDesktopSplit ? (
+              <>
+                <div
+                  className="lg:sticky lg:top-8 lg:border-r lg:pr-10"
+                  style={{
+                    borderColor: isLightTheme ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)",
+                  }}
+                >
+                  {header}
+                  {renderFooter("hidden lg:flex")}
+                </div>
+                <div>
+                  {linkList}
+                  {renderFooter("lg:hidden")}
+                </div>
+              </>
+            ) : (
+              <>
+                {header}
+                {linkList}
+                {renderFooter()}
+              </>
+            )}
+          </div>
+        ) : isDesktopSplit ? (
+          <div className="lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-12">
+            <div className="lg:sticky lg:top-10">
+              {header}
+              {renderFooter("hidden lg:flex")}
+            </div>
+            <div className={layout === "cover" ? "lg:pt-8" : ""}>
+              {linkList}
+              {renderFooter("lg:hidden")}
+            </div>
           </div>
         ) : (
           <>
             {header}
             {linkList}
-            {footer}
+            {renderFooter()}
           </>
         )}
       </div>

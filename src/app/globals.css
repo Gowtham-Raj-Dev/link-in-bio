@@ -433,3 +433,46 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* ProfileView responsive mobile vs desktop link styling */
+.pv-link {
+  background: var(--m-bg);
+  color: var(--m-text);
+  border: var(--m-border);
+  box-shadow: var(--m-shadow);
+  border-radius: var(--m-radius);
+  backdrop-filter: var(--m-blur, none);
+  -webkit-backdrop-filter: var(--m-blur, none);
+}
+.pv-icon {
+  background: var(--m-icon-bg);
+  border-radius: var(--m-icon-radius);
+}
+@media (min-width: 1024px) {
+  .pv-root:not(.pv-force-mobile) .pv-link {
+    background: var(--d-bg);
+    color: var(--d-text);
+    border: var(--d-border);
+    box-shadow: var(--d-shadow);
+    border-radius: var(--d-radius);
+    backdrop-filter: var(--d-blur, none);
+    -webkit-backdrop-filter: var(--d-blur, none);
+  }
+  .pv-root:not(.pv-force-mobile) .pv-icon {
+    background: var(--d-icon-bg);
+    border-radius: var(--d-icon-radius);
+  }
+}
+.pv-root.pv-force-desktop .pv-link {
+  background: var(--d-bg);
+  color: var(--d-text);
+  border: var(--d-border);
+  box-shadow: var(--d-shadow);
+  border-radius: var(--d-radius);
+  backdrop-filter: var(--d-blur, none);
+  -webkit-backdrop-filter: var(--d-blur, none);
+}
+.pv-root.pv-force-desktop .pv-icon {
+  background: var(--d-icon-bg);
+  border-radius: var(--d-icon-radius);
+}

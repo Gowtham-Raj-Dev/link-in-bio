@@ -30,23 +30,152 @@ const IMAGE_BACKGROUNDS = [
 const THEME_FILTERS = ["All", "Dark", "Light", "New"] as const;
 
 const MOBILE_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["mobileLayout"]>; label: string; desc: string }[] = [
-  { id: "stack", label: "Classic Stack", desc: "Full-width stacked link buttons" },
-  { id: "compact", label: "Compact List", desc: "Slimmer sleek rows for many links" },
+  { id: "stack", label: "Classic Stack", desc: "Centered avatar & stacked buttons" },
+  { id: "compact", label: "Compact List", desc: "Inline header & tight slim rows" },
   { id: "cards", label: "2-Column Tiles", desc: "Square app-style grid on mobile" },
   { id: "banner", label: "Hero Sheet", desc: "Rounded sheet over gradient banner" },
-  { id: "pills", label: "Floating Pills", desc: "Sleek rounded pill capsules" },
-  { id: "split-avatar", label: "Left Identity", desc: "Side-by-side avatar & name bar" },
-  { id: "list-minimal", label: "Minimal Divider", desc: "Borderless rows with clean hairlines" },
-  { id: "showcase", label: "Spotlight Hero", desc: "Featured highlighted first card" },
+  { id: "pills", label: "Floating Pills", desc: "Centered capsules with round badges" },
+  { id: "split-avatar", label: "Left Identity", desc: "Framed ID card bar & links below" },
+  { id: "list-minimal", label: "Minimal Divider", desc: "Indexed borderless editorial list" },
+  { id: "showcase", label: "Spotlight Hero", desc: "Highlighted lead card + 2-col grid" },
 ];
 
 const DESKTOP_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["desktopLayout"]>; label: string; desc: string }[] = [
   { id: "split", label: "Split Showcase", desc: "Sticky profile left, full links right" },
-  { id: "bento", label: "Bento Grid", desc: "Top hero with wide link grid" },
+  { id: "bento", label: "Bento Grid", desc: "Top hero banner card & 3-col tiles" },
   { id: "sidebar", label: "Full Sidebar", desc: "Edge-to-edge docked glass sidebar" },
-  { id: "magazine", label: "Editorial Hero", desc: "Bold header + wide 2-col links" },
+  { id: "magazine", label: "Editorial Hero", desc: "Masthead hero + wide 2-col links" },
   { id: "centered", label: "Classic Centered", desc: "Single narrow stack on desktop" },
 ];
+
+function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout"]> }) {
+  return (
+    <div className="relative flex h-[62px] w-[42px] shrink-0 flex-col overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5">
+      {id === "banner" && (
+        <div className="brand-gradient -mx-1.5 -mt-1.5 mb-1 h-4 w-[calc(100%+12px)] shrink-0" />
+      )}
+      {id === "split-avatar" ? (
+        <div className="mb-1.5 flex items-center gap-1 rounded border border-primary/30 bg-primary/10 p-1">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary/70" />
+          <div className="flex flex-1 flex-col gap-0.5">
+            <span className="h-1 w-full rounded bg-foreground/50" />
+            <span className="h-0.5 w-2/3 rounded bg-muted-foreground/40" />
+          </div>
+        </div>
+      ) : id === "compact" ? (
+        <div className="mb-1.5 flex items-center gap-1">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary/70" />
+          <span className="h-1 flex-1 rounded bg-foreground/50" />
+        </div>
+      ) : (
+        <div className={`mb-1.5 flex flex-col items-center gap-0.5 ${id === "banner" ? "-mt-2.5" : ""}`}>
+          <span className="h-3 w-3 rounded-full border border-background bg-primary/75" />
+          <span className="h-1 w-5 rounded bg-foreground/45" />
+        </div>
+      )}
+
+      {id === "cards" ? (
+        <div className="grid flex-1 grid-cols-2 gap-1">
+          <span className="rounded bg-muted-foreground/20" />
+          <span className="rounded bg-muted-foreground/20" />
+          <span className="rounded bg-muted-foreground/20" />
+          <span className="rounded bg-muted-foreground/20" />
+        </div>
+      ) : id === "showcase" ? (
+        <div className="grid flex-1 grid-cols-2 gap-1">
+          <span className="col-span-2 h-3.5 rounded bg-primary/65" />
+          <span className="rounded bg-muted-foreground/25" />
+          <span className="rounded bg-muted-foreground/25" />
+        </div>
+      ) : id === "list-minimal" ? (
+        <div className="flex flex-1 flex-col justify-between divide-y divide-border/80 rounded border border-border/60 px-1 py-0.5">
+          <span className="h-1.5 w-full" />
+          <span className="h-1.5 w-full" />
+          <span className="h-1.5 w-full" />
+        </div>
+      ) : id === "pills" ? (
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="h-2 rounded-full bg-primary/35" />
+          <span className="h-2 rounded-full bg-muted-foreground/25" />
+          <span className="h-2 rounded-full bg-muted-foreground/25" />
+        </div>
+      ) : id === "compact" ? (
+        <div className="flex flex-1 flex-col gap-0.5">
+          <span className="h-1.5 rounded-sm bg-muted-foreground/30" />
+          <span className="h-1.5 rounded-sm bg-muted-foreground/30" />
+          <span className="h-1.5 rounded-sm bg-muted-foreground/30" />
+          <span className="h-1.5 rounded-sm bg-muted-foreground/30" />
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="h-2 rounded bg-primary/30" />
+          <span className="h-2 rounded bg-muted-foreground/25" />
+          <span className="h-2 rounded bg-muted-foreground/25" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayout"]> }) {
+  return (
+    <div className="mb-2.5 flex h-12 w-full overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5">
+      {id === "sidebar" ? (
+        <div className="flex h-full w-full gap-1.5">
+          <div className="flex w-1/3 flex-col items-start justify-center gap-1 rounded bg-primary/20 p-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary/80" />
+            <span className="h-1 w-4/5 rounded bg-foreground/50" />
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-1 p-0.5">
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "split" ? (
+        <div className="flex h-full w-full items-center gap-2 px-1">
+          <div className="flex w-2/5 flex-col items-start gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary/75" />
+            <span className="h-1 w-full rounded bg-foreground/50" />
+            <span className="h-0.5 w-2/3 rounded bg-muted-foreground/40" />
+          </div>
+          <div className="flex flex-1 flex-col gap-1">
+            <span className="h-2 rounded bg-muted-foreground/30" />
+            <span className="h-2 rounded bg-muted-foreground/25" />
+            <span className="h-2 rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "bento" ? (
+        <div className="flex h-full w-full flex-col gap-1">
+          <div className="flex items-center gap-1.5 rounded bg-primary/20 px-1.5 py-1">
+            <span className="h-2 w-2 rounded-full bg-primary/80" />
+            <span className="h-1 w-8 rounded bg-foreground/50" />
+          </div>
+          <div className="grid flex-1 grid-cols-3 gap-1">
+            <span className="col-span-2 rounded bg-muted-foreground/30" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "magazine" ? (
+        <div className="flex h-full w-full flex-col items-center gap-1">
+          <span className="h-1.5 w-10 rounded bg-primary/70" />
+          <div className="h-px w-full bg-border" />
+          <div className="grid w-full flex-1 grid-cols-2 gap-1">
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto flex h-full w-1/2 flex-col items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-primary/75" />
+          <span className="h-1.5 w-full rounded bg-muted-foreground/30" />
+          <span className="h-1.5 w-full rounded bg-muted-foreground/25" />
+        </div>
+      )}
+    </div>
+  );
+}
 
 const DESKTOP_COL_OPTIONS: { value: undefined | 1 | 2; label: string }[] = [
   { value: undefined, label: "Auto" },
@@ -854,21 +983,24 @@ export default function ThemesPage() {
                       type="button"
                       onClick={() => patchProfile({ mobileLayout: opt.id }, `Mobile design set to ${opt.label}`)}
                       className={cn(
-                        "cursor-pointer rounded-xl border p-3.5 text-left transition-all",
+                        "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-all",
                         selected
                           ? "border-primary bg-primary/10 shadow-sm"
                           : "border-border hover:border-primary/40"
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold">{opt.label}</p>
-                        {selected && (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
-                            Active
-                          </span>
-                        )}
+                      <MobileLayoutDiagram id={opt.id} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-sm font-semibold">{opt.label}</p>
+                          {selected && (
+                            <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{opt.desc}</p>
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground">{opt.desc}</p>
                     </button>
                   );
                 })}
@@ -892,14 +1024,22 @@ export default function ThemesPage() {
                       type="button"
                       onClick={() => patchProfile({ desktopLayout: opt.id }, `Desktop design set to ${opt.label}`)}
                       className={cn(
-                        "cursor-pointer rounded-xl border p-3.5 text-left transition-all",
+                        "cursor-pointer rounded-xl border p-3 text-left transition-all",
                         selected
                           ? "border-primary bg-primary/10 shadow-sm"
                           : "border-border hover:border-primary/40"
                       )}
                     >
-                      <p className="text-sm font-semibold">{opt.label}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{opt.desc}</p>
+                      <DesktopLayoutDiagram id={opt.id} />
+                      <div className="flex items-center justify-between gap-1.5">
+                        <p className="truncate text-sm font-semibold">{opt.label}</p>
+                        {selected && (
+                          <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-semibold text-primary-foreground">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{opt.desc}</p>
                     </button>
                   );
                 })}

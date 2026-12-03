@@ -148,13 +148,13 @@ export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () =>
             role="dialog"
             aria-modal="true"
             aria-label="What's New and Community Guide"
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
+            className="relative z-10 w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: "spring", duration: 0.28 }}
           >
-            <div className="flex items-center justify-between border-b border-border bg-muted px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-border bg-muted px-5 py-3">
               <div className="flex items-center gap-2.5">
                 <span className="brand-gradient flex h-7 w-7 items-center justify-center rounded-lg text-white">
                   <Sparkles className="h-4 w-4" />
@@ -177,34 +177,36 @@ export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () =>
               </span>
             </div>
 
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {step === 0 && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 text-xs font-medium text-foreground">
+                  <div className="rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2 text-xs font-medium text-foreground">
                     <span className="font-bold text-primary">Latest Release Highlights:</span>{" "}
-                    8 mobile designs, custom theme builder, and full community sync are now live.
+                    8 distinct mobile designs, 5 desktop layouts, custom theme studio, and live community sync.
                   </div>
-                  <div className="max-h-[48vh] space-y-2.5 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {WHATS_NEW_ITEMS.map((item, idx) => (
                       <div
                         key={item.title}
-                        className={`flex items-start gap-3 rounded-xl border p-3 transition-colors ${
+                        className={`flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors ${
+                          idx === 0 ? "sm:col-span-2" : ""
+                        } ${
                           idx < 2
                             ? "border-primary/40 bg-primary/[0.06] ring-1 ring-primary/15"
                             : "border-border bg-background"
                         }`}
                       >
-                        <span className="brand-gradient mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-sm">
-                          <item.icon className="h-4 w-4" />
+                        <span className="brand-gradient mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white shadow-sm">
+                          <item.icon className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-semibold">{item.title}</h3>
-                            <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="text-xs font-semibold sm:text-[13px]">{item.title}</h3>
+                            <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">
                               {item.tag}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
                             {item.desc}
                           </p>
                         </div>

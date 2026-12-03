@@ -23,32 +23,32 @@ interface MiniCommunityPost {
 
 export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
   {
+    title: "8 Separate Mobile Designs + 5 Desktop Layouts",
+    tag: "Highlight",
+    desc: "Pick Classic Stack, Compact List, 2-Column Tiles, Hero Sheet, Floating Pills, Left Identity, Minimal Divider, or Spotlight Hero for mobile — plus Split, Bento, Sidebar & Magazine for desktop.",
+    icon: MonitorSmartphone,
+  },
+  {
     title: "Create Your Own Theme Studio",
-    tag: "Custom Theme",
+    tag: "New",
     desc: "Design solid or gradient backgrounds, dot/grid patterns, floating card opacity, cover banners, custom buttons, and 3D/glow shadows.",
     icon: Wand2,
   },
   {
-    title: "Separate Mobile & Desktop Designs",
-    tag: "Layouts",
-    desc: "Choose Classic Stack, Compact List, 2-Column Tiles, or Hero Sheet for mobile — and Split Showcase, Bento Grid, Full Sidebar, or Editorial Hero for desktop.",
-    icon: MonitorSmartphone,
-  },
-  {
-    title: "24 Built-in Templates + Live Switcher",
-    tag: "Themes",
-    desc: "9 new templates plus a sticky Mobile & Desktop live preview toggle in the dashboard.",
+    title: "24 Built-in Templates + Sticky Live Switcher",
+    tag: "Updated",
+    desc: "New Electric Blue & Cyan brand design, 9 new templates, and a sticky Mobile/Desktop preview toggle in the dashboard.",
     icon: Palette,
   },
   {
     title: "Advanced Fonts, Button Styles & Effects",
-    tag: "Appearance",
+    tag: "New",
     desc: "7 Google Fonts, avatar shapes, button styles, and Glow Orbs, Dot Grid, or Wave overlays with live update toasts.",
     icon: LayoutTemplate,
   },
   {
     title: "Community Sync with codelove.in",
-    tag: "Community",
+    tag: "Live",
     desc: "Post theme requests, reviews, or bug reports — every message appears here and on codelove.in/community.",
     icon: MessageSquarePlus,
   },
@@ -179,28 +179,38 @@ export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () =>
 
             <div className="p-5">
               {step === 0 && (
-                <div className="max-h-[54vh] space-y-2.5 overflow-y-auto pr-1">
-                  {WHATS_NEW_ITEMS.map((item) => (
-                    <div
-                      key={item.title}
-                      className="flex items-start gap-3 rounded-xl border border-border bg-background p-3"
-                    >
-                      <span className="brand-gradient mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white">
-                        <item.icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-semibold">{item.title}</h3>
-                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                            {item.tag}
-                          </span>
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 text-xs font-medium text-foreground">
+                    <span className="font-bold text-primary">Latest Release Highlights:</span>{" "}
+                    8 mobile designs, custom theme builder, and full community sync are now live.
+                  </div>
+                  <div className="max-h-[48vh] space-y-2.5 overflow-y-auto pr-1">
+                    {WHATS_NEW_ITEMS.map((item, idx) => (
+                      <div
+                        key={item.title}
+                        className={`flex items-start gap-3 rounded-xl border p-3 transition-colors ${
+                          idx < 2
+                            ? "border-primary/40 bg-primary/[0.06] ring-1 ring-primary/15"
+                            : "border-border bg-background"
+                        }`}
+                      >
+                        <span className="brand-gradient mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-sm">
+                          <item.icon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-semibold">{item.title}</h3>
+                            <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                              {item.tag}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            {item.desc}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                          {item.desc}
-                        </p>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 

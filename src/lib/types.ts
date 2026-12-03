@@ -41,7 +41,15 @@ export interface ProfileData {
   buttonShape?: "pill" | "rounded" | "square"; // Optional override for button corners
   buttonStyle?: "default" | "solid" | "glass" | "outline"; // Optional override for button surface
   avatarShape?: "circle" | "rounded"; // Avatar frame style
-  mobileLayout?: "stack" | "compact" | "cards" | "banner"; // Separate mobile layout design
+  mobileLayout?:
+    | "stack"
+    | "compact"
+    | "cards"
+    | "banner"
+    | "pills"
+    | "split-avatar"
+    | "list-minimal"
+    | "showcase"; // Separate mobile layout design
   desktopLayout?: "split" | "bento" | "sidebar" | "magazine" | "centered"; // Separate desktop layout design
   cardColumns?: 1 | 2; // Desktop link grid columns
   accentColor?: string; // Optional custom button/accent tint

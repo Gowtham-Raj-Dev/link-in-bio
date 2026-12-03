@@ -34,6 +34,10 @@ const MOBILE_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["mobileLayout"]>; lab
   { id: "compact", label: "Compact List", desc: "Slimmer sleek rows for many links" },
   { id: "cards", label: "2-Column Tiles", desc: "Square app-style grid on mobile" },
   { id: "banner", label: "Hero Sheet", desc: "Rounded sheet over gradient banner" },
+  { id: "pills", label: "Floating Pills", desc: "Sleek rounded pill capsules" },
+  { id: "split-avatar", label: "Left Identity", desc: "Side-by-side avatar & name bar" },
+  { id: "list-minimal", label: "Minimal Divider", desc: "Borderless rows with clean hairlines" },
+  { id: "showcase", label: "Spotlight Hero", desc: "Featured highlighted first card" },
 ];
 
 const DESKTOP_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["desktopLayout"]>; label: string; desc: string }[] = [

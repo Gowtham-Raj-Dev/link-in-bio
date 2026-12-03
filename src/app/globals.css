@@ -12,10 +12,10 @@
   --muted-foreground: #71717a;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #6366f1;
-  --primary: #6366f1;
+  --ring: #2563eb;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --accent: #8b5cf6;
+  --accent: #06b6d4;
   --radius: 0.9rem;
 }
 
@@ -28,10 +28,10 @@
   --muted-foreground: #a1a1aa;
   --border: #222226;
   --input: #222226;
-  --ring: #818cf8;
-  --primary: #818cf8;
-  --primary-foreground: #09090b;
-  --accent: #a78bfa;
+  --ring: #38bdf8;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --accent: #22d3ee;
 }
 
 @theme inline {
@@ -91,11 +91,11 @@ body {
 /* Utility helpers ---------------------------------------------------------- */
 
 .brand-gradient {
-  background-image: linear-gradient(120deg, #6366f1 0%, #8b5cf6 45%, #ec4899 100%);
+  background-image: linear-gradient(120deg, #2563eb 0%, #0ea5e9 52%, #06b6d4 100%);
 }
 
 .brand-text {
-  background-image: linear-gradient(120deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+  background-image: linear-gradient(120deg, #60a5fa 0%, #38bdf8 50%, #22d3ee 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -140,12 +140,12 @@ body {
   opacity: 0.14;
 }
 .aurora-bg::before {
-  background: #6366f1;
+  background: #2563eb;
   top: -12rem;
   left: -8rem;
 }
 .aurora-bg::after {
-  background: #ec4899;
+  background: #06b6d4;
   bottom: -14rem;
   right: -10rem;
   animation-delay: -9s;
@@ -266,11 +266,11 @@ html {
 .brand-shine-text {
   background: linear-gradient(
     120deg,
-    #818cf8 0%,
-    #c084fc 35%,
+    #3b82f6 0%,
+    #38bdf8 35%,
     var(--foreground) 50%,
-    #c084fc 65%,
-    #f472b6 100%
+    #38bdf8 65%,
+    #22d3ee 100%
   );
   background-size: 200% auto;
   color: transparent;
@@ -283,13 +283,13 @@ html {
 
 /* Gradient headline text that stays readable in light mode. */
 .headline-gradient {
-  background-image: linear-gradient(110deg, #6366f1 0%, #a855f7 45%, #ec4899 100%);
+  background-image: linear-gradient(110deg, #2563eb 0%, #0284c7 50%, #06b6d4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .dark .headline-gradient {
-  background-image: linear-gradient(110deg, #818cf8 0%, #c084fc 45%, #f472b6 100%);
+  background-image: linear-gradient(110deg, #60a5fa 0%, #38bdf8 50%, #22d3ee 100%);
 }
 
 /* Static colour wash behind the hero. Cheap to paint, unlike the blurred blobs. */
@@ -299,9 +299,9 @@ html {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(55% 50% at 12% 0%, color-mix(in srgb, #6366f1 20%, transparent), transparent 70%),
-    radial-gradient(45% 45% at 92% 8%, color-mix(in srgb, #ec4899 15%, transparent), transparent 70%),
-    radial-gradient(45% 40% at 62% 100%, color-mix(in srgb, #8b5cf6 12%, transparent), transparent 70%);
+    radial-gradient(55% 50% at 12% 0%, color-mix(in srgb, #2563eb 20%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 92% 8%, color-mix(in srgb, #06b6d4 16%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 62% 100%, color-mix(in srgb, #0ea5e9 12%, transparent), transparent 70%);
 }
 .dark .hero-glow {
   opacity: 0.75;

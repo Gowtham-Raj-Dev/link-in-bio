@@ -143,6 +143,10 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const isDesktopSidebar = allowDesktop && desktopMode === "sidebar";
   const isDesktopMagazine = allowDesktop && desktopMode === "magazine";
   const isDesktopLeftAligned = isDesktopSplit || isDesktopSidebar;
+  const isMobileSplitAvatar = mobileMode === "split-avatar" && (!allowDesktop || previewDevice === "mobile");
+  const isMobileMinimal = mobileMode === "list-minimal" && (!allowDesktop || previewDevice === "mobile");
+  const isMobilePills = mobileMode === "pills" && (!allowDesktop || previewDevice === "mobile");
+  const isMobileShowcase = mobileMode === "showcase" && (!allowDesktop || previewDevice === "mobile");
   const showMobileBanner = mobileMode === "banner" && layout !== "cover" && (!preview || previewDevice === "mobile");
 
   const textColor = (hasCustomBg && profile.customColor) || theme.text;
@@ -261,35 +265,64 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const header = (
     <div
-      className={`flex flex-col items-center text-center ${
-        isDesktopLeftAligned ? "lg:items-start lg:text-left" : ""
-      } ${isDesktopMagazine ? "lg:border-b lg:pb-10" : ""}`}
+      className={`flex flex-col ${
+        isMobileSplitAvatar ? "items-start text-left" : "items-center text-center"
+      } ${isDesktopLeftAligned ? "lg:items-start lg:text-left" : "lg:items-center lg:text-center"} ${
+        isDesktopMagazine ? "lg:border-b lg:pb-10" : ""
+      }`}
       style={
         isDesktopMagazine
           ? { borderColor: isLightTheme ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.12)" }
           : undefined
       }
     >
-      {layout === "cover" ? (
-        <div className={isDesktopLeftAligned ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
-      ) : showMobileBanner ? (
-        <div className="-mt-14 lg:mt-0">{avatar}</div>
+      {isMobileSplitAvatar ? (
+        <div className="flex w-full items-center gap-4 lg:flex-col lg:items-start">
+          {layout === "cover" ? (
+            <div className={isDesktopLeftAligned ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
+          ) : (
+            avatar
+          )}
+          <div className="min-w-0 flex-1">
+            <h1
+              className={`text-[22px] font-bold leading-tight tracking-tight ${
+                isDesktopLeftAligned ? "lg:mt-4 lg:text-[32px]" : isDesktopMagazine ? "lg:mt-4 lg:text-[42px]" : "lg:mt-4 lg:text-[26px]"
+              }`}
+              style={{ fontFamily: headingFont }}
+            >
+              {profile.displayName || "Your Name"}
+            </h1>
+            {profile.username && (
+              <p className="mt-0.5 truncate text-sm font-medium" style={{ color: mutedColor }}>
+                @{profile.username}
+              </p>
+            )}
+          </div>
+        </div>
       ) : (
-        avatar
-      )}
+        <>
+          {layout === "cover" ? (
+            <div className={isDesktopLeftAligned ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
+          ) : showMobileBanner ? (
+            <div className="-mt-14 lg:mt-0">{avatar}</div>
+          ) : (
+            avatar
+          )}
 
-      <h1
-        className={`mt-4 text-[26px] font-bold leading-tight tracking-tight ${
-          mobileMode === "compact" ? "text-[22px] lg:text-[26px]" : ""
-        } ${isDesktopLeftAligned ? "lg:text-[32px]" : isDesktopMagazine ? "lg:text-[42px]" : ""}`}
-        style={{ fontFamily: headingFont }}
-      >
-        {profile.displayName || "Your Name"}
-      </h1>
-      {profile.username && (
-        <p className="mt-0.5 text-sm font-medium" style={{ color: mutedColor }}>
-          @{profile.username}
-        </p>
+          <h1
+            className={`mt-4 text-[26px] font-bold leading-tight tracking-tight ${
+              mobileMode === "compact" ? "text-[22px] lg:text-[26px]" : ""
+            } ${isDesktopLeftAligned ? "lg:text-[32px]" : isDesktopMagazine ? "lg:text-[42px]" : ""}`}
+            style={{ fontFamily: headingFont }}
+          >
+            {profile.displayName || "Your Name"}
+          </h1>
+          {profile.username && (
+            <p className="mt-0.5 text-sm font-medium" style={{ color: mutedColor }}>
+              @{profile.username}
+            </p>
+          )}
+        </>
       )}
       {profile.bio && (
         <p
@@ -302,9 +335,9 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
       )}
       {(profile.location || profile.website) && (
         <div
-          className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium ${
-            isDesktopLeftAligned ? "lg:justify-start" : ""
-          }`}
+          className={`mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium ${
+            isMobileSplitAvatar ? "justify-start" : "justify-center"
+          } ${isDesktopLeftAligned ? "lg:justify-start" : "lg:justify-center"}`}
           style={{ color: mutedColor }}
         >
           {profile.location && (
@@ -328,7 +361,11 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
       )}
 
       {settings.showSocialIcons && activeSocials.length > 0 && (
-        <div className={`mt-5 flex flex-wrap justify-center gap-2.5 ${isDesktopLeftAligned ? "lg:justify-start" : ""}`}>
+        <div
+          className={`mt-5 flex flex-wrap gap-2.5 ${
+            isMobileSplitAvatar ? "justify-start" : "justify-center"
+          } ${isDesktopLeftAligned ? "lg:justify-start" : "lg:justify-center"}`}
+        >
           {activeSocials.map((s) => (
             <a
               key={s.key}
@@ -363,10 +400,17 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
         (isDesktopBento || isDesktopMagazine ? linkCount >= 2 : linkCount >= 4)));
   const isMobileCards = mobileMode === "cards" && (!allowDesktop || previewDevice !== "desktop");
 
+  const firstLinkIdx = links.findIndex((l) => l.type !== "header" && !embedFor(l.url));
   const linkList = (
     <div
       className={`${
-        mobileMode === "compact" ? "mt-5 flex flex-col gap-2" : "mt-7 flex flex-col gap-3"
+        mobileMode === "compact"
+          ? "mt-5 flex flex-col gap-2"
+          : isMobileMinimal
+            ? "mt-6 flex flex-col gap-0 divide-y divide-current/15 lg:divide-y-0 lg:gap-3"
+            : isMobilePills
+              ? "mt-7 flex flex-col gap-3.5"
+              : "mt-7 flex flex-col gap-3"
       } ${
         mobileMode === "cards" ? "grid grid-cols-2 gap-2.5 lg:flex lg:flex-col" : ""
       } ${isDesktopLeftAligned ? "lg:mt-0" : isDesktopMagazine ? "lg:mt-10" : ""} ${
@@ -440,6 +484,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           );
         }
 
+        const isSpotlight = isMobileShowcase && i === firstLinkIdx;
         const cardLayoutCls =
           mobileMode === "cards"
             ? isDesktopLeftAligned || isDesktopBento || isDesktopMagazine
@@ -447,9 +492,13 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               : "min-h-[108px] flex-col items-center justify-center gap-2 px-3 py-4 text-center"
             : mobileMode === "compact"
               ? "min-h-[48px] items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 lg:min-h-[64px] lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5"
-              : `min-h-[60px] items-center gap-3 py-2 pl-2 pr-4 ${
-                  allowDesktop && desktopMode !== "centered" ? "lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5" : ""
-                }`;
+              : isMobileMinimal
+                ? "min-h-[54px] items-center gap-3 px-1 py-3 lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5"
+                : isSpotlight
+                  ? "min-h-[92px] flex-col items-start justify-center gap-2 p-4 lg:min-h-[68px] lg:flex-row lg:items-center lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5"
+                  : `min-h-[60px] items-center gap-3 py-2 pl-2 pr-4 ${
+                      allowDesktop && desktopMode !== "centered" ? "lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5" : ""
+                    }`;
 
         return (
           <Wrapper key={link.id} {...itemProps(i)}>
@@ -460,22 +509,46 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               onClick={() => handleLinkClick(link.id)}
               className={`profile-link group relative flex w-full ${cardLayoutCls} ${animClass}`}
               style={{
-                background: btnBg,
-                color: btnText,
-                border: btnBorder,
-                borderRadius: isMobileCards && shape === "pill" ? "20px" : radius,
-                boxShadow: btnShadow,
-                backdropFilter: blur,
-                WebkitBackdropFilter: blur,
+                background: isMobileMinimal ? "transparent" : btnBg,
+                color: isMobileMinimal ? textColor : btnText,
+                border: isMobileMinimal ? "none" : isSpotlight ? `2px solid ${accent}` : btnBorder,
+                borderRadius: isMobileMinimal
+                  ? "0px"
+                  : isMobilePills
+                    ? "9999px"
+                    : isMobileCards && shape === "pill"
+                      ? "20px"
+                      : radius,
+                boxShadow: isMobileMinimal
+                  ? undefined
+                  : isSpotlight
+                    ? `0 14px 30px -12px ${accent}`
+                    : btnShadow,
+                backdropFilter: isMobileMinimal ? undefined : blur,
+                WebkitBackdropFilter: isMobileMinimal ? undefined : blur,
               }}
             >
+              {isSpotlight && (
+                <span
+                  className="mb-0.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider lg:hidden"
+                  style={{ background: accent, color: isLightHex(accent) ? "#111111" : "#ffffff" }}
+                >
+                  Featured
+                </span>
+              )}
               <span
                 className={`flex shrink-0 items-center justify-center ${
                   mobileMode === "compact" ? "h-8 w-8 lg:h-11 lg:w-11" : "h-11 w-11"
                 }`}
                 style={{
-                  background: iconBg,
-                  borderRadius: shape === "pill" ? "9999px" : shape === "rounded" ? "12px" : "4px",
+                  background: isMobileMinimal ? "transparent" : iconBg,
+                  borderRadius: isMobilePills
+                    ? "9999px"
+                    : shape === "pill"
+                      ? "9999px"
+                      : shape === "rounded"
+                        ? "12px"
+                        : "4px",
                 }}
               >
                 <Icon name={link.icon} className={mobileMode === "compact" ? "h-4 w-4 lg:h-5 lg:w-5" : "h-5 w-5"} />

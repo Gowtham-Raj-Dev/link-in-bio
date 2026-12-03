@@ -115,7 +115,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-card/50 lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-card/85 backdrop-blur-xl lg:block">
         {SidebarContent}
       </aside>
 

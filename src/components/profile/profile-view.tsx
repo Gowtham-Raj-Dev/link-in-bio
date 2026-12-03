@@ -17,6 +17,8 @@ interface ProfileViewProps {
   data: AppData;
   /** Disable interactions/animation for previews. */
   preview?: boolean;
+  /** Preview device frame mode when preview=true. */
+  previewDevice?: "mobile" | "desktop";
   /** ID of the scroll container to use as root for IntersectionObserver. Defaults to null (window). */
   scrollRootId?: string;
 }
@@ -112,7 +114,7 @@ function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
 }
 
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
-export function ProfileView({ data, preview = false }: ProfileViewProps) {
+export function ProfileView({ data, preview = false, previewDevice = "mobile" }: ProfileViewProps) {
   const baseTheme = getTheme(data.themeId);
   const { profile, links, socials, settings } = data;
   const theme = profile.customTheme?.enabled
@@ -133,9 +135,15 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
   const hasCustomBg = Boolean(profile.customBg);
   const isUrlBg = bgValue.includes("url(");
   const layout = theme.layout === "cover" && hasCustomBg ? "center" : theme.layout;
-  const desktopMode = preview ? "centered" : profile.desktopLayout || "split";
-  const isDesktopSplit = !preview && desktopMode === "split";
-  const isDesktopBento = !preview && desktopMode === "bento";
+  const allowDesktop = !preview || previewDevice === "desktop";
+  const desktopMode = allowDesktop ? profile.desktopLayout || "split" : "centered";
+  const mobileMode = profile.mobileLayout || "stack";
+  const isDesktopSplit = allowDesktop && desktopMode === "split";
+  const isDesktopBento = allowDesktop && desktopMode === "bento";
+  const isDesktopSidebar = allowDesktop && desktopMode === "sidebar";
+  const isDesktopMagazine = allowDesktop && desktopMode === "magazine";
+  const isDesktopLeftAligned = isDesktopSplit || isDesktopSidebar;
+  const showMobileBanner = mobileMode === "banner" && layout !== "cover" && (!preview || previewDevice === "mobile");
 
   const textColor = (hasCustomBg && profile.customColor) || theme.text;
   const mutedColor = hasCustomBg && profile.customColor ? textColor : theme.muted;
@@ -221,12 +229,14 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
 
   const avatarSize =
     layout === "cover"
-      ? isDesktopSplit
+      ? isDesktopLeftAligned
         ? "h-24 w-24 lg:h-28 lg:w-28"
         : "h-24 w-24"
-      : isDesktopSplit
+      : isDesktopLeftAligned || isDesktopMagazine
         ? "h-[88px] w-[88px] lg:h-28 lg:w-28"
-        : "h-[88px] w-[88px]";
+        : mobileMode === "compact"
+          ? "h-16 w-16 lg:h-[88px] lg:w-[88px]"
+          : "h-[88px] w-[88px]";
   const avatar = profile.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -237,7 +247,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
     />
   ) : (
     <div
-      className={`${avatarSize} flex shrink-0 items-center justify-center ${avatarRoundedClass} text-2xl font-bold ${isDesktopSplit ? "lg:text-3xl" : ""}`}
+      className={`${avatarSize} flex shrink-0 items-center justify-center ${avatarRoundedClass} text-2xl font-bold ${isDesktopLeftAligned || isDesktopMagazine ? "lg:text-3xl" : ""}`}
       style={{
         boxShadow: avatarRingStyle,
         background: iconBg === "transparent" ? btnBg : iconBg,
@@ -250,15 +260,28 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
   );
 
   const header = (
-    <div className={`flex flex-col items-center text-center ${isDesktopSplit ? "lg:items-start lg:text-left" : ""}`}>
+    <div
+      className={`flex flex-col items-center text-center ${
+        isDesktopLeftAligned ? "lg:items-start lg:text-left" : ""
+      } ${isDesktopMagazine ? "lg:border-b lg:pb-10" : ""}`}
+      style={
+        isDesktopMagazine
+          ? { borderColor: isLightTheme ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.12)" }
+          : undefined
+      }
+    >
       {layout === "cover" ? (
-        <div className={isDesktopSplit ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
+        <div className={isDesktopLeftAligned ? "-mt-12 lg:-mt-16" : "-mt-12"}>{avatar}</div>
+      ) : showMobileBanner ? (
+        <div className="-mt-14 lg:mt-0">{avatar}</div>
       ) : (
         avatar
       )}
 
       <h1
-        className={`mt-4 text-[26px] font-bold leading-tight tracking-tight ${isDesktopSplit ? "lg:text-[32px]" : ""}`}
+        className={`mt-4 text-[26px] font-bold leading-tight tracking-tight ${
+          mobileMode === "compact" ? "text-[22px] lg:text-[26px]" : ""
+        } ${isDesktopLeftAligned ? "lg:text-[32px]" : isDesktopMagazine ? "lg:text-[42px]" : ""}`}
         style={{ fontFamily: headingFont }}
       >
         {profile.displayName || "Your Name"}
@@ -270,14 +293,18 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       )}
       {profile.bio && (
         <p
-          className={`mt-3 max-w-[22rem] whitespace-pre-line text-[14.5px] leading-relaxed opacity-90 ${isDesktopSplit ? "lg:text-[15px]" : ""}`}
+          className={`mt-3 max-w-[22rem] whitespace-pre-line text-[14.5px] leading-relaxed opacity-90 ${
+            isDesktopLeftAligned ? "lg:text-[15px]" : isDesktopMagazine ? "lg:max-w-xl lg:text-base" : ""
+          }`}
         >
           {profile.bio}
         </p>
       )}
       {(profile.location || profile.website) && (
         <div
-          className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium ${isDesktopSplit ? "lg:justify-start" : ""}`}
+          className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium ${
+            isDesktopLeftAligned ? "lg:justify-start" : ""
+          }`}
           style={{ color: mutedColor }}
         >
           {profile.location && (
@@ -301,7 +328,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
       )}
 
       {settings.showSocialIcons && activeSocials.length > 0 && (
-        <div className={`mt-5 flex flex-wrap justify-center gap-2.5 ${isDesktopSplit ? "lg:justify-start" : ""}`}>
+        <div className={`mt-5 flex flex-wrap justify-center gap-2.5 ${isDesktopLeftAligned ? "lg:justify-start" : ""}`}>
           {activeSocials.map((s) => (
             <a
               key={s.key}
@@ -329,20 +356,28 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
 
   const linkCount = links.filter((l) => l.type !== "header").length;
   const useDesktopTwoCols =
-    !preview &&
+    allowDesktop &&
     desktopMode !== "centered" &&
     (profile.cardColumns === 2 ||
-      (profile.cardColumns === undefined && (isDesktopBento ? linkCount >= 2 : linkCount >= 4)));
+      (profile.cardColumns === undefined &&
+        (isDesktopBento || isDesktopMagazine ? linkCount >= 2 : linkCount >= 4)));
+  const isMobileCards = mobileMode === "cards" && (!allowDesktop || previewDevice !== "desktop");
 
   const linkList = (
     <div
-      className={`mt-7 flex flex-col gap-3 ${
-        isDesktopSplit ? "lg:mt-0" : ""
-      } ${useDesktopTwoCols ? "lg:grid lg:grid-cols-2 lg:gap-3.5" : ""}`}
+      className={`${
+        mobileMode === "compact" ? "mt-5 flex flex-col gap-2" : "mt-7 flex flex-col gap-3"
+      } ${
+        mobileMode === "cards" ? "grid grid-cols-2 gap-2.5 lg:flex lg:flex-col" : ""
+      } ${isDesktopLeftAligned ? "lg:mt-0" : isDesktopMagazine ? "lg:mt-10" : ""} ${
+        useDesktopTwoCols ? "lg:grid lg:grid-cols-2 lg:gap-3.5" : ""
+      }`}
     >
       {links.length === 0 && (
         <p
-          className={`py-6 text-center text-sm ${useDesktopTwoCols ? "lg:col-span-2" : ""}`}
+          className={`py-6 text-center text-sm ${mobileMode === "cards" ? "col-span-2" : ""} ${
+            useDesktopTwoCols ? "lg:col-span-2" : ""
+          }`}
           style={{ color: mutedColor, border: btnBorder, borderRadius: radius }}
         >
           No links yet. Add some from your dashboard.
@@ -354,7 +389,9 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
             <Wrapper
               key={link.id}
               {...itemProps(i)}
-              className={`flex items-center gap-3 pb-1 pt-4 ${useDesktopTwoCols ? "lg:col-span-2" : ""}`}
+              className={`flex items-center gap-3 pb-1 pt-4 ${mobileMode === "cards" ? "col-span-2" : ""} ${
+                useDesktopTwoCols ? "lg:col-span-2" : ""
+              }`}
             >
               <span className="h-px flex-1 opacity-30" style={{ background: textColor }} />
               <h2
@@ -377,7 +414,9 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
             <Wrapper
               key={link.id}
               {...itemProps(i)}
-              className={useDesktopTwoCols ? "lg:col-span-2" : undefined}
+              className={`${mobileMode === "cards" ? "col-span-2" : ""} ${
+                useDesktopTwoCols ? "lg:col-span-2" : ""
+              }`}
             >
               <div
                 className={`overflow-hidden ${animClass}`}
@@ -401,6 +440,17 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
           );
         }
 
+        const cardLayoutCls =
+          mobileMode === "cards"
+            ? isDesktopLeftAligned || isDesktopBento || isDesktopMagazine
+              ? "min-h-[108px] flex-col items-center justify-center gap-2 px-3 py-4 text-center lg:min-h-[68px] lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5 lg:text-left"
+              : "min-h-[108px] flex-col items-center justify-center gap-2 px-3 py-4 text-center"
+            : mobileMode === "compact"
+              ? "min-h-[48px] items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 lg:min-h-[64px] lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5"
+              : `min-h-[60px] items-center gap-3 py-2 pl-2 pr-4 ${
+                  allowDesktop && desktopMode !== "centered" ? "lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5" : ""
+                }`;
+
         return (
           <Wrapper key={link.id} {...itemProps(i)}>
             <a
@@ -408,39 +458,67 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
               target={target}
               rel="noopener noreferrer"
               onClick={() => handleLinkClick(link.id)}
-              className={`profile-link group relative flex min-h-[60px] w-full items-center gap-3 py-2 pl-2 pr-4 ${
-                isDesktopSplit || isDesktopBento ? "lg:min-h-[68px] lg:py-2.5 lg:pl-2.5 lg:pr-5" : ""
-              } ${animClass}`}
+              className={`profile-link group relative flex w-full ${cardLayoutCls} ${animClass}`}
               style={{
                 background: btnBg,
                 color: btnText,
                 border: btnBorder,
-                borderRadius: radius,
+                borderRadius: isMobileCards && shape === "pill" ? "20px" : radius,
                 boxShadow: btnShadow,
                 backdropFilter: blur,
                 WebkitBackdropFilter: blur,
               }}
             >
               <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center"
+                className={`flex shrink-0 items-center justify-center ${
+                  mobileMode === "compact" ? "h-8 w-8 lg:h-11 lg:w-11" : "h-11 w-11"
+                }`}
                 style={{
                   background: iconBg,
                   borderRadius: shape === "pill" ? "9999px" : shape === "rounded" ? "12px" : "4px",
                 }}
               >
-                <Icon name={link.icon} className="h-5 w-5" />
+                <Icon name={link.icon} className={mobileMode === "compact" ? "h-4 w-4 lg:h-5 lg:w-5" : "h-5 w-5"} />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col text-left">
-                <span className="truncate text-[15px] font-semibold leading-snug">
+              <span
+                className={`flex min-w-0 flex-1 flex-col ${
+                  mobileMode === "cards"
+                    ? allowDesktop && desktopMode !== "centered"
+                      ? "w-full text-center lg:text-left"
+                      : "w-full text-center"
+                    : "text-left"
+                }`}
+              >
+                <span
+                  className={`truncate font-semibold leading-snug ${
+                    mobileMode === "compact" ? "text-[13.5px] lg:text-[15px]" : "text-[15px]"
+                  }`}
+                >
                   {link.title}
                 </span>
                 {link.url && (
-                  <span className="truncate text-[11.5px] leading-snug opacity-60">
+                  <span
+                    className={`truncate text-[11.5px] leading-snug opacity-60 ${
+                      mobileMode === "cards"
+                        ? allowDesktop && desktopMode !== "centered"
+                          ? "hidden lg:block"
+                          : "hidden"
+                        : ""
+                    }`}
+                  >
                     {link.url.replace(/^https?:\/\/(www\.)?/, "")}
                   </span>
                 )}
               </span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+              <ArrowUpRight
+                className={`h-4 w-4 shrink-0 opacity-50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100 ${
+                  mobileMode === "cards"
+                    ? allowDesktop && desktopMode !== "centered"
+                      ? "hidden lg:block"
+                      : "hidden"
+                    : ""
+                }`}
+              />
             </a>
           </Wrapper>
         );
@@ -451,7 +529,7 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
   const renderFooter = (extraClass = "") => (
     <div
       className={`mt-10 flex flex-col items-center gap-3 text-center ${
-        isDesktopSplit ? "lg:mt-8 lg:items-start lg:text-left" : ""
+        isDesktopLeftAligned ? "lg:mt-8 lg:items-start lg:text-left" : ""
       } ${extraClass}`}
     >
       {settings.showPrivacyBadge && (
@@ -519,89 +597,146 @@ export function ProfileView({ data, preview = false }: ProfileViewProps) {
 
       {layout === "cover" && (
         <div
-          className={`relative h-36 w-full shrink-0 overflow-hidden ${!preview && desktopMode !== "centered" ? "lg:h-52" : ""}`}
+          className={`relative h-36 w-full shrink-0 overflow-hidden ${
+            allowDesktop && desktopMode !== "centered" && !isDesktopSidebar ? "lg:h-52" : ""
+          } ${isDesktopSidebar ? "lg:hidden" : ""}`}
           style={{ background: theme.cover }}
         >
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_80%_0%,rgba(255,255,255,0.35),transparent_60%)]" />
         </div>
       )}
 
-      <div
-        className={
-          layout === "card"
-            ? `relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12 ${
-                isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10" : ""
-              }`
-            : layout === "cover"
-              ? `relative w-full max-w-[460px] px-5 pb-10 ${
-                  isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:pb-14" : ""
-                }`
-              : `relative my-auto w-full max-w-[460px] px-5 pb-10 pt-12 ${
-                  isDesktopSplit || isDesktopBento ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:py-14" : ""
-                }`
-        }
-      >
-        {layout === "card" ? (
+      {showMobileBanner && (
+        <div
+          className="relative h-28 w-full shrink-0 overflow-hidden lg:hidden"
+          style={{ background: theme.cover || `linear-gradient(135deg, ${accent}, ${mutedColor})` }}
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_80%_0%,rgba(255,255,255,0.3),transparent_60%)]" />
+        </div>
+      )}
+
+      {isDesktopSidebar ? (
+        <div className="relative flex w-full flex-1 flex-col items-center lg:flex-row lg:items-stretch">
           <div
-            className={`px-5 pb-6 pt-8 sm:px-7 ${
-              isDesktopSplit
-                ? "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-10 lg:p-10"
-                : isDesktopBento
-                  ? "lg:p-10"
-                  : ""
+            className={`w-full max-w-[460px] px-5 pb-10 ${
+              showMobileBanner
+                ? "-mt-5 rounded-t-[28px] pt-7 lg:mt-0 lg:rounded-none"
+                : layout === "cover"
+                  ? "pt-0"
+                  : "pt-12"
+            } lg:flex lg:w-[370px] xl:w-[400px] lg:max-w-none lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:p-10 ${
+              preview ? "lg:min-h-full" : "lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto"
             }`}
             style={{
-              background: theme.card,
-              border: theme.cardBorder,
-              borderRadius: "28px",
+              background:
+                theme.card ||
+                (isLightTheme ? "rgba(255,255,255,0.68)" : "rgba(15,23,42,0.48)"),
+              borderColor: isLightTheme ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)",
               backdropFilter: "blur(22px)",
               WebkitBackdropFilter: "blur(22px)",
-              boxShadow: "0 30px 60px -30px rgba(0,0,0,0.5)",
             }}
           >
-            {isDesktopSplit ? (
-              <>
-                <div
-                  className="lg:sticky lg:top-8 lg:border-r lg:pr-10"
-                  style={{
-                    borderColor: isLightTheme ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)",
-                  }}
-                >
-                  {header}
-                  {renderFooter("hidden lg:flex")}
-                </div>
-                <div>
-                  {linkList}
-                  {renderFooter("lg:hidden")}
-                </div>
-              </>
-            ) : (
-              <>
-                {header}
-                {linkList}
-                {renderFooter()}
-              </>
-            )}
-          </div>
-        ) : isDesktopSplit ? (
-          <div className="lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-12">
-            <div className="lg:sticky lg:top-10">
-              {header}
-              {renderFooter("hidden lg:flex")}
-            </div>
-            <div className={layout === "cover" ? "lg:pt-8" : ""}>
-              {linkList}
-              {renderFooter("lg:hidden")}
-            </div>
-          </div>
-        ) : (
-          <>
             {header}
-            {linkList}
-            {renderFooter()}
-          </>
-        )}
-      </div>
+            {renderFooter("hidden lg:flex")}
+            <div className="lg:hidden">
+              {linkList}
+              {renderFooter()}
+            </div>
+          </div>
+          <div className="hidden w-full flex-1 lg:block lg:p-12 xl:p-16">
+            <div className="mx-auto max-w-4xl">{linkList}</div>
+          </div>
+        </div>
+      ) : (
+        <div
+          className={
+            layout === "card"
+              ? `relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12 ${
+                  allowDesktop && desktopMode !== "centered" ? "lg:max-w-5xl xl:max-w-6xl lg:px-10" : ""
+                }`
+              : layout === "cover"
+                ? `relative w-full max-w-[460px] px-5 pb-10 ${
+                    allowDesktop && desktopMode !== "centered" ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:pb-14" : ""
+                  }`
+                : `relative my-auto w-full max-w-[460px] ${
+                    showMobileBanner ? "-mt-5 rounded-t-[28px] px-5 pb-10 pt-7 lg:mt-0 lg:rounded-none" : "px-5 pb-10 pt-12"
+                  } ${
+                    allowDesktop && desktopMode !== "centered" ? "lg:max-w-5xl xl:max-w-6xl lg:px-10 lg:py-14" : ""
+                  }`
+          }
+        >
+          {showMobileBanner && (
+            <div
+              className="pointer-events-none absolute inset-0 -z-10 rounded-t-[28px] lg:hidden"
+              style={{
+                background: theme.card || (isLightTheme ? "rgba(255,255,255,0.9)" : "rgba(15,23,42,0.85)"),
+                backdropFilter: "blur(18px)",
+                WebkitBackdropFilter: "blur(18px)",
+              }}
+            />
+          )}
+          {layout === "card" ? (
+            <div
+              className={`px-5 pb-6 pt-8 sm:px-7 ${
+                isDesktopSplit
+                  ? "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-10 lg:p-10"
+                  : isDesktopBento || isDesktopMagazine
+                    ? "lg:p-10"
+                    : ""
+              }`}
+              style={{
+                background: theme.card,
+                border: theme.cardBorder,
+                borderRadius: "28px",
+                backdropFilter: "blur(22px)",
+                WebkitBackdropFilter: "blur(22px)",
+                boxShadow: "0 30px 60px -30px rgba(0,0,0,0.5)",
+              }}
+            >
+              {isDesktopSplit ? (
+                <>
+                  <div
+                    className="lg:sticky lg:top-8 lg:border-r lg:pr-10"
+                    style={{
+                      borderColor: isLightTheme ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)",
+                    }}
+                  >
+                    {header}
+                    {renderFooter("hidden lg:flex")}
+                  </div>
+                  <div>
+                    {linkList}
+                    {renderFooter("lg:hidden")}
+                  </div>
+                </>
+              ) : (
+                <>
+                  {header}
+                  {linkList}
+                  {renderFooter()}
+                </>
+              )}
+            </div>
+          ) : isDesktopSplit ? (
+            <div className="lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-12">
+              <div className="lg:sticky lg:top-10">
+                {header}
+                {renderFooter("hidden lg:flex")}
+              </div>
+              <div className={layout === "cover" ? "lg:pt-8" : ""}>
+                {linkList}
+                {renderFooter("lg:hidden")}
+              </div>
+            </div>
+          ) : (
+            <>
+              {header}
+              {linkList}
+              {renderFooter()}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

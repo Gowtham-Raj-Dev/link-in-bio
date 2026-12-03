@@ -29,9 +29,18 @@ const IMAGE_BACKGROUNDS = [
 
 const THEME_FILTERS = ["All", "Dark", "Light", "New"] as const;
 
+const MOBILE_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["mobileLayout"]>; label: string; desc: string }[] = [
+  { id: "stack", label: "Classic Stack", desc: "Full-width stacked link buttons" },
+  { id: "compact", label: "Compact List", desc: "Slimmer sleek rows for many links" },
+  { id: "cards", label: "2-Column Tiles", desc: "Square app-style grid on mobile" },
+  { id: "banner", label: "Hero Sheet", desc: "Rounded sheet over gradient banner" },
+];
+
 const DESKTOP_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["desktopLayout"]>; label: string; desc: string }[] = [
   { id: "split", label: "Split Showcase", desc: "Sticky profile left, full links right" },
   { id: "bento", label: "Bento Grid", desc: "Top hero with wide link grid" },
+  { id: "sidebar", label: "Full Sidebar", desc: "Edge-to-edge docked glass sidebar" },
+  { id: "magazine", label: "Editorial Hero", desc: "Bold header + wide 2-col links" },
   { id: "centered", label: "Classic Centered", desc: "Single narrow stack on desktop" },
 ];
 
@@ -297,6 +306,7 @@ export default function ThemesPage() {
         buttonShape: undefined,
         buttonStyle: "default",
         avatarShape: "circle",
+        mobileLayout: "stack",
         desktopLayout: "split",
         cardColumns: undefined,
         backgroundStyle: "solid",
@@ -821,24 +831,62 @@ export default function ThemesPage() {
             <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-semibold tracking-tight">Desktop &amp; Layout</h2>
+                  <h2 className="font-semibold tracking-tight">Mobile Design</h2>
                   <p className="text-xs text-muted-foreground">
-                    Controls how your public page scales on desktop screens. Mobile always stays a clean single stack.
+                    Choose how your page looks on phones (use the Mobile preview toggle on the right).
                   </p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={resetAdvanced}>
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset Advanced
+                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset All
                 </Button>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {MOBILE_LAYOUT_OPTIONS.map((opt) => {
+                  const selected = (data.profile.mobileLayout || "stack") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => patchProfile({ mobileLayout: opt.id }, `Mobile design set to ${opt.label}`)}
+                      className={cn(
+                        "cursor-pointer rounded-xl border p-3.5 text-left transition-all",
+                        selected
+                          ? "border-primary bg-primary/10 shadow-sm"
+                          : "border-border hover:border-primary/40"
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold">{opt.label}</p>
+                        {selected && (
+                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
+              <div>
+                <h2 className="font-semibold tracking-tight">Desktop Design</h2>
+                <p className="text-xs text-muted-foreground">
+                  Choose a separate layout for large screens (switch preview to Desktop to inspect it live).
+                </p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {DESKTOP_LAYOUT_OPTIONS.map((opt) => {
                   const selected = (data.profile.desktopLayout || "split") === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => patchProfile({ desktopLayout: opt.id }, `Desktop layout set to ${opt.label}`)}
+                      onClick={() => patchProfile({ desktopLayout: opt.id }, `Desktop design set to ${opt.label}`)}
                       className={cn(
                         "cursor-pointer rounded-xl border p-3.5 text-left transition-all",
                         selected

@@ -4,33 +4,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #0b1120;
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #0b1120;
+  --card-foreground: #0f172a;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: #6366f1;
-  --primary: #6366f1;
+  --primary: #5b5bd6;
   --primary-foreground: #ffffff;
   --accent: #8b5cf6;
   --radius: 0.9rem;
 }
 
 .dark {
-  --background: #000000;
+  --background: #090a10;
   --foreground: #f8fafc;
-  --card: #0a0a0a;
+  --card: #11131e;
   --card-foreground: #f8fafc;
-  --muted: #141414;
-  --muted-foreground: #a1a1aa;
-  --border: #1f1f22;
-  --input: #1f1f22;
+  --muted: #181b2a;
+  --muted-foreground: #94a3b8;
+  --border: #23273a;
+  --input: #23273a;
   --ring: #818cf8;
-  --primary: #818cf8;
-  --primary-foreground: #0b1120;
+  --primary: #7c7ff6;
+  --primary-foreground: #ffffff;
   --accent: #a78bfa;
 }
 

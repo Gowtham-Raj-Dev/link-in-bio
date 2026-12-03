@@ -1347,6 +1347,23 @@ export default function ThemesPage() {
                     onBlur={(e) => e.target.value && showToast(`Accent color updated (${e.target.value})`)}
                   />
                 </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {["#2563eb", "#06b6d4", "#7c3aed", "#f43f5e", "#10b981", "#f59e0b", "#000000"].map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      onClick={() => patchProfile({ accentColor: hex }, `Accent color set to ${hex}`)}
+                      className={cn(
+                        "h-6 w-6 cursor-pointer rounded-full border transition-transform hover:scale-110",
+                        data.profile.accentColor?.toLowerCase() === hex
+                          ? "border-foreground ring-2 ring-primary/50 ring-offset-1 ring-offset-background"
+                          : "border-white/20"
+                      )}
+                      style={{ background: hex }}
+                      title={`Use ${hex}`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

@@ -185,7 +185,8 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const textColor = (hasCustomBg && profile.customColor) || theme.text;
   const mutedColor = hasCustomBg && profile.customColor ? textColor : theme.muted;
-  const accent = profile.accentColor || theme.accent;
+  const hasCustomAccent = Boolean(profile.accentColor?.trim());
+  const accent = profile.accentColor?.trim() || theme.accent;
   const isLightTheme = !isLightHex(textColor);
 
   const shape = profile.buttonShape || theme.shape;
@@ -199,28 +200,49 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   let iconBg = theme.iconBg;
   let blur = theme.glass ? "blur(14px)" : undefined;
 
-  if (buttonStyleMode === "solid") {
+  if (buttonStyleMode === "default" && hasCustomAccent) {
+    const isHardBorder = theme.buttonBorder?.includes("2px");
+    btnBorder = isHardBorder
+      ? `2px solid ${accent}`
+      : `1.5px solid ${hexToRgba(accent, isLightTheme ? 0.55 : 0.65)}`;
+    if (theme.buttonShadow?.includes("4px 4px 0")) {
+      btnShadow = `4px 4px 0 ${accent}`;
+    } else if (theme.buttonShadow?.includes("0 0 ")) {
+      btnShadow = `0 0 22px -6px ${accent}`;
+    }
+    iconBg = hexToRgba(accent, isLightTheme ? 0.14 : 0.24);
+  } else if (buttonStyleMode === "solid") {
     const lightAccent = isLightHex(accent);
     btnBg = accent;
     btnText = lightAccent ? "#111111" : "#ffffff";
     btnBorder = `1px solid ${accent}`;
-    btnShadow = `0 10px 24px -14px ${accent}`;
+    btnShadow = theme.buttonShadow?.includes("4px 4px 0")
+      ? `4px 4px 0 ${isLightTheme ? "#18181b" : "#ffffff"}`
+      : `0 10px 24px -14px ${accent}`;
     iconBg = lightAccent ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.18)";
     blur = undefined;
   } else if (buttonStyleMode === "glass") {
-    btnBg = isLightTheme ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.10)";
+    btnBg = isLightTheme ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.12)";
     btnText = textColor;
-    btnBorder = isLightTheme ? "1px solid rgba(0,0,0,0.08)" : "1px solid rgba(255,255,255,0.18)";
-    btnShadow = "0 8px 24px -14px rgba(0,0,0,0.22)";
-    iconBg = isLightTheme ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.14)";
-    blur = "blur(16px)";
+    btnBorder = hasCustomAccent
+      ? `1px solid ${hexToRgba(accent, 0.45)}`
+      : isLightTheme
+        ? "1px solid rgba(0,0,0,0.12)"
+        : "1px solid rgba(255,255,255,0.22)";
+    btnShadow = "0 8px 24px -14px rgba(0,0,0,0.24)";
+    iconBg = hasCustomAccent
+      ? hexToRgba(accent, isLightTheme ? 0.14 : 0.24)
+      : isLightTheme
+        ? "rgba(0,0,0,0.07)"
+        : "rgba(255,255,255,0.16)";
+    blur = "blur(18px)";
   } else if (buttonStyleMode === "outline") {
     const stroke = profile.accentColor || (hasCustomBg ? textColor : theme.text);
     btnBg = "transparent";
-    btnText = textColor;
-    btnBorder = `1.5px solid ${stroke}`;
+    btnText = hasCustomAccent ? accent : textColor;
+    btnBorder = `2px solid ${stroke}`;
     btnShadow = undefined;
-    iconBg = "transparent";
+    iconBg = hasCustomAccent ? hexToRgba(accent, isLightTheme ? 0.10 : 0.18) : "transparent";
     blur = undefined;
   }
 
@@ -665,11 +687,15 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const dRadius = isDesktopMinimalDir
     ? "0px"
-    : shape === "pill"
-      ? "9999px"
-      : isDesktopBento
-        ? "22px"
-        : radius;
+    : profile.buttonShape
+      ? shape === "pill" && isDesktopBento
+        ? "28px"
+        : radius
+      : shape === "pill"
+        ? "9999px"
+        : isDesktopBento
+          ? "22px"
+          : radius;
   const dIconRadius =
     shape === "pill" ? "9999px" : shape === "rounded" ? "12px" : "6px";
 
@@ -812,13 +838,17 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               : btnShadow || "none";
         const mRadius = isMobileMinimal
           ? "0px"
-          : isMobilePills
-            ? "9999px"
-            : isMobileBoldBrutal
-              ? "8px"
-              : isMobileCards || isMobileShowcase || isIconStripTile
-                ? "18px"
-                : radius;
+          : profile.buttonShape
+            ? shape === "pill" && (isMobileCards || isMobileShowcase || isIconStripTile)
+              ? "26px"
+              : radius
+            : isMobilePills
+              ? "9999px"
+              : isMobileBoldBrutal
+                ? "8px"
+                : isMobileCards || isMobileShowcase || isIconStripTile
+                  ? "18px"
+                  : radius;
         const mIconBg = isMobileMinimal
           ? "transparent"
           : isSpotlightMobile
@@ -826,17 +856,23 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               ? "rgba(0,0,0,0.12)"
               : "rgba(255,255,255,0.22)"
             : iconBg;
-        const mIconRadius = isMobilePills
-          ? "9999px"
-          : isMobileCards || isMobileShowcase || isIconStripTile
-            ? "14px"
-            : isMobileBoldBrutal
-              ? "6px"
-              : shape === "pill"
-                ? "9999px"
-                : shape === "rounded"
-                  ? "12px"
-                  : "4px";
+        const mIconRadius = profile.buttonShape
+          ? shape === "pill"
+            ? "9999px"
+            : shape === "rounded"
+              ? "12px"
+              : "4px"
+          : isMobilePills
+            ? "9999px"
+            : isMobileCards || isMobileShowcase || isIconStripTile
+              ? "14px"
+              : isMobileBoldBrutal
+                ? "6px"
+                : shape === "pill"
+                  ? "9999px"
+                  : shape === "rounded"
+                    ? "12px"
+                    : "4px";
 
         // Desktop per-link CSS custom properties
         const dBg = isDesktopMinimalDir
@@ -962,7 +998,10 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               {/* Desktop Bento top bar: Icon + Arrow */}
               {isDesktopBento && (
                 <div className={`${desktopOnlyVis} w-full items-center justify-between`}>
-                  <span className="pv-icon flex h-11 w-11 shrink-0 items-center justify-center">
+                  <span
+                    className="pv-icon flex h-11 w-11 shrink-0 items-center justify-center"
+                    style={{ color: hasCustomAccent && buttonStyleMode !== "solid" ? accent : undefined }}
+                  >
                     <Icon name={link.icon} className="h-5 w-5" />
                   </span>
                   <ArrowUpRight className="h-4 w-4 opacity-50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -987,6 +1026,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               {/* Standard Icon */}
               {(!isSpotlightMobile || isPreviewDesktop) && (
                 <span
+                  style={{ color: hasCustomAccent && buttonStyleMode !== "solid" ? accent : undefined }}
                   className={`pv-icon flex shrink-0 items-center justify-center ${
                     isSpotlightMobile ? desktopOnlyVis : isDesktopBento ? mobileOnlyVis : ""
                   } ${

@@ -29,6 +29,8 @@ export function useAppData() {
   const [data, setData] = useState<AppData | null>(null);
   const [ready, setReady] = useState(false);
   const dataRef = useRef<AppData | null>(null);
+  const writeTimerRef = useRef<number | null>(null);
+  const isWritingRef = useRef(false);
 
   useEffect(() => {
     dataRef.current = data;
@@ -57,6 +59,9 @@ export function useAppData() {
     const unsubscribe = onSnapshot(
       docRef,
       (snap) => {
+        // Ignore intermediate stale snapshots while local coalesced writes are in flight.
+        if (isWritingRef.current && snap.metadata.hasPendingWrites === false) return;
+
         if (snap.exists()) {
           const fetchedData = snap.data() as Partial<AppData>;
           const base = emptyData();
@@ -83,7 +88,10 @@ export function useAppData() {
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current);
+    };
   }, [user, configured]);
 
   const update = useCallback(
@@ -98,7 +106,6 @@ export function useAppData() {
       dataRef.current = next;
       setData(next);
 
-      // Keep same-browser public cache fresh so clicking "Live" shows latest edits right away.
       if (next.profile.username) {
         try {
           window.localStorage.setItem(
@@ -112,9 +119,22 @@ export function useAppData() {
 
       const db = getFirebaseDb();
       if (db && configured) {
-        setDoc(doc(db, "users", user.uid), next).catch((err) => {
-          console.error("Failed to save profile to Firestore:", err);
-        });
+        isWritingRef.current = true;
+        if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current);
+        writeTimerRef.current = window.setTimeout(() => {
+          const latest = dataRef.current;
+          if (!latest) {
+            isWritingRef.current = false;
+            return;
+          }
+          setDoc(doc(db, "users", user.uid), latest)
+            .catch((err) => {
+              console.error("Failed to save profile to Firestore:", err);
+            })
+            .finally(() => {
+              isWritingRef.current = false;
+            });
+        }, 140);
       } else {
         saveLocalData(user.uid, next);
       }

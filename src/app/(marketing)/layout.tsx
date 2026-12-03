@@ -1,6 +1,5 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { CommunityGuidePopup } from "@/components/marketing/community-guide-popup";
 
 export default function MarketingLayout({
   children,
@@ -12,7 +11,6 @@ export default function MarketingLayout({
       <Navbar />
       <main className="flex-1 pt-16">{children}</main>
       <Footer />
-      <CommunityGuidePopup />
     </div>
   );
 }

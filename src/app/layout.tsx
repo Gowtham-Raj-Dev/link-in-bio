@@ -90,7 +90,7 @@ export default function RootLayout({
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased overflow-x-hidden`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased overflow-x-clip`}
     >
       <head>
         <link rel="sitemap" type="application/xml" href="https://linkinbio.codelove.in/sitemap.xml" />
@@ -110,7 +110,7 @@ export default function RootLayout({
             skips it during hydration; a defer script gets compared with the script AdSense inserts into <head>. */}
         <script async src="https://admin.codelove.in/t.js" />
       </head>
-      <body className="min-h-full overflow-x-hidden" suppressHydrationWarning>
+      <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
         {/* Apply the saved/system color mode before paint to avoid a flash. */}
         <script
           dangerouslySetInnerHTML={{

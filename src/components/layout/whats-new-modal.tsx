@@ -1,105 +1,302 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ArrowRight, LayoutTemplate, MessageSquarePlus, MonitorSmartphone, Palette, Sparkles, Wand2 } from "lucide-react";
-import { Modal } from "@/components/ui/modal";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ChevronLeft, LayoutTemplate, MessageSquare, MessageSquarePlus, MonitorSmartphone, Palette, Sparkles, Star, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface WhatsNewItem {
   title: string;
   tag: string;
   desc: string;
-  href: string;
   icon: React.ComponentType<{ className?: string }>;
+}
+
+interface MiniCommunityPost {
+  id: string;
+  name: string;
+  category: string;
+  message: string;
 }
 
 export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
   {
     title: "Create Your Own Theme Studio",
     tag: "Custom Theme",
-    desc: "Design solid or gradient backgrounds, dot/grid patterns, floating card opacity, cover banners, custom buttons, and 3D/glow shadows from scratch.",
-    href: "/dashboard/themes",
+    desc: "Design solid or gradient backgrounds, dot/grid patterns, floating card opacity, cover banners, custom buttons, and 3D/glow shadows.",
     icon: Wand2,
   },
   {
     title: "Separate Mobile & Desktop Designs",
     tag: "Layouts",
-    desc: "Pick Classic Stack, Compact List, 2-Column Tiles, or Hero Sheet for mobile — and Split Showcase, Bento Grid, Full Sidebar, or Editorial Hero for desktop.",
-    href: "/dashboard/themes",
+    desc: "Choose Classic Stack, Compact List, 2-Column Tiles, or Hero Sheet for mobile — and Split Showcase, Bento Grid, Full Sidebar, or Editorial Hero for desktop.",
     icon: MonitorSmartphone,
   },
   {
-    title: "24 Built-in Templates + Live Device Switcher",
+    title: "24 Built-in Templates + Live Switcher",
     tag: "Themes",
-    desc: "Added 9 new themes (Cyberpunk, Rose Gold, Cobalt, Matcha, Crimson, Vaporwave, Paper & Ink, Lavender, Emerald Glass) plus a Mobile/Desktop preview toggle.",
-    href: "/dashboard/themes",
+    desc: "9 new templates plus a sticky Mobile & Desktop live preview toggle in the dashboard.",
     icon: Palette,
   },
   {
     title: "Advanced Fonts, Button Styles & Effects",
     tag: "Appearance",
-    desc: "Customize 7 Google Fonts, avatar shapes, frosted/solid/outline buttons, accent colors, and Glow Orbs, Dot Grid, or Wave overlays with live update popups.",
-    href: "/dashboard/themes",
+    desc: "7 Google Fonts, avatar shapes, button styles, and Glow Orbs, Dot Grid, or Wave overlays with live update toasts.",
     icon: LayoutTemplate,
   },
   {
-    title: "Cross-Site Community & Feature Reviews",
+    title: "Community Sync with codelove.in",
     tag: "Community",
-    desc: "Request themes, vote on ideas, and share feedback with screenshots. Posts made on LinkinBio also appear on codelove.in/community.",
-    href: "/community",
+    desc: "Post theme requests, reviews, or bug reports — every message appears here and on codelove.in/community.",
     icon: MessageSquarePlus,
   },
 ];
 
-export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="What's New in LinkinBio"
-      description="Recent feature-by-feature updates shipped across the editor, themes, and community."
-      className="max-w-lg"
-    >
-      <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
-        {WHATS_NEW_ITEMS.map((item) => (
-          <Link
-            key={item.title}
-            href={item.href}
-            onClick={onClose}
-            className="group flex items-start gap-3.5 rounded-xl border border-border bg-background/70 p-3.5 transition-colors hover:border-primary/40 hover:bg-muted/60"
-          >
-            <span className="brand-gradient mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm">
-              <item.icon className="h-4 w-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-semibold text-foreground group-hover:text-primary">
-                  {item.title}
-                </h3>
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                  {item.tag}
-                </span>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {item.desc}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
+const FALLBACK_POSTS: MiniCommunityPost[] = [
+  {
+    id: "f1",
+    name: "Theme Feedback",
+    category: "New Feature",
+    message: "Custom Theme Studio and separate Mobile / Desktop layouts are live now!",
+  },
+  {
+    id: "f2",
+    name: "Community Review",
+    category: "Suggestion",
+    message: "Share what theme, block, or improvement you want next — Gowtham replies directly.",
+  },
+];
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-        <Link href="/community" onClick={onClose}>
-          <Button variant="outline" size="sm">
-            <Sparkles className="h-3.5 w-3.5 text-primary" /> Request a Feature
-          </Button>
-        </Link>
-        <Link href="/dashboard/themes" onClick={onClose}>
-          <Button size="sm">
-            Try New Themes <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
-        </Link>
-      </div>
-    </Modal>
+const PROJECT = "codelove-analytics";
+const API_KEY = "AIzaSyDxvgBOnJBPpUNgoYk_8Dpk85ahxMrqv5I";
+const QUERY_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery?key=${API_KEY}`;
+
+/**
+ * Centered guided "What's New" popup. Has no cancel/close button — walks users
+ * step-by-step through feature updates and community messages straight to /community.
+ */
+export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [step, setStep] = useState(0);
+  const [posts, setPosts] = useState<MiniCommunityPost[]>(FALLBACK_POSTS);
+
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    let alive = true;
+    fetch(QUERY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "community" }],
+          where: {
+            compositeFilter: {
+              op: "AND",
+              filters: [
+                { fieldFilter: { field: { fieldPath: "site" }, op: "EQUAL", value: { stringValue: "linkinbio.codelove.in" } } },
+                { fieldFilter: { field: { fieldPath: "hidden" }, op: "EQUAL", value: { booleanValue: false } } },
+              ],
+            },
+          },
+          orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+          limit: 3,
+        },
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows: Array<{ document?: { name?: string; fields?: Record<string, { stringValue?: string }> } }>) => {
+        if (!alive || !Array.isArray(rows)) return;
+        const parsed = rows
+          .map((row) => {
+            const f = row.document?.fields;
+            const id = row.document?.name?.split("/").pop();
+            if (!f || !id || !f.message?.stringValue) return null;
+            return {
+              id,
+              name: f.name?.stringValue || "Visitor",
+              category: f.category?.stringValue || "feedback",
+              message: f.message.stringValue,
+            };
+          })
+          .filter((x): x is MiniCommunityPost => Boolean(x));
+        if (parsed.length > 0) setPosts(parsed.slice(0, 3));
+      })
+      .catch(() => {
+        /* keep fallback posts */
+      });
+    return () => {
+      alive = false;
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="What's New and Community Guide"
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ type: "spring", duration: 0.28 }}
+          >
+            <div className="flex items-center justify-between border-b border-border bg-muted px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="brand-gradient flex h-7 w-7 items-center justify-center rounded-lg text-white">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-bold tracking-tight">
+                    {step === 0
+                      ? "What's New in LinkinBio"
+                      : step === 1
+                        ? "Community Messages & Reviews"
+                        : "Share Your Feedback"}
+                  </h2>
+                  <p className="text-[11px] text-muted-foreground">
+                    Step {step + 1} of 3 — Guided tour to Community
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+                {step + 1} / 3
+              </span>
+            </div>
+
+            <div className="p-5">
+              {step === 0 && (
+                <div className="max-h-[54vh] space-y-2.5 overflow-y-auto pr-1">
+                  {WHATS_NEW_ITEMS.map((item) => (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3 rounded-xl border border-border bg-background p-3"
+                    >
+                      <span className="brand-gradient mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm font-semibold">{item.title}</h3>
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                            {item.tag}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {step === 1 && (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">
+                    See recent feature updates, user reviews, and requests posted by the LinkinBio community:
+                  </p>
+                  <div className="space-y-2.5">
+                    {posts.map((p) => (
+                      <div
+                        key={p.id}
+                        className="rounded-xl border border-border bg-background p-3.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-semibold">{p.name}</span>
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold capitalize text-primary">
+                            {p.category}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                          {p.message}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+                  <div className="flex items-center gap-2 text-amber-400">
+                    <Star className="h-4 w-4 fill-current" />
+                    <span className="text-sm font-semibold text-foreground">
+                      Tell us what to build or improve next
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Post a feature request, theme suggestion, review, or bug report on the Community board. Your message appears right on{" "}
+                    <span className="font-semibold text-foreground">linkinbio.codelove.in/community</span> and syncs to{" "}
+                    <span className="font-semibold text-foreground">codelove.in/community</span>.
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="flex items-center gap-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className={`h-1.5 rounded-full transition-all ${
+                        step === i ? "w-6 bg-primary" : "w-1.5 bg-border"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {step > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setStep((s) => s - 1)}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" /> Back
+                    </Button>
+                  )}
+                  {step < 2 ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setStep((s) => s + 1)}
+                    >
+                      Next <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  ) : (
+                    <Link
+                      href="/community"
+                      onClick={() => {
+                        setStep(0);
+                        onClose();
+                      }}
+                    >
+                      <Button size="sm">
+                        <MessageSquare className="h-3.5 w-3.5" /> Go to Community Page
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 }

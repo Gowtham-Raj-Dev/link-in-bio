@@ -45,8 +45,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const username = data?.profile.username;
 
   const SidebarContent = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-6">
+    <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex h-16 shrink-0 items-center px-6">
         <Logo />
       </div>
 
@@ -64,7 +64,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "brand-gradient text-white shadow-lg shadow-primary/25"
+                  ? "bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-black"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -115,7 +115,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-card/85 backdrop-blur-xl lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-card lg:block">
         {SidebarContent}
       </aside>
 

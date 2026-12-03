@@ -4,7 +4,7 @@ import {
   GoogleAuthProvider,
   type Auth,
 } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -53,7 +53,13 @@ export function getFirebaseDb(): Firestore | null {
   const firebaseApp = getFirebaseApp();
   if (!firebaseApp) return null;
   if (!firestoreInstance) {
-    firestoreInstance = getFirestore(firebaseApp);
+    try {
+      firestoreInstance = initializeFirestore(firebaseApp, {
+        ignoreUndefinedProperties: true,
+      });
+    } catch {
+      firestoreInstance = getFirestore(firebaseApp);
+    }
   }
   return firestoreInstance;
 }

@@ -7,7 +7,7 @@ import { ProfileView } from "@/components/profile/profile-view";
 import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, doc, setDoc, increment } from "firebase/firestore";
-import { loadPublicProfile } from "@/lib/storage";
+import { emptyData, loadPublicProfile } from "@/lib/storage";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import type { AppData } from "@/lib/types";
 
@@ -46,7 +46,16 @@ export function PublicProfileClient({ username }: { username: string }) {
           const querySnapshot = await getDocs(q);
 
           if (!querySnapshot.empty) {
-            const fresh = querySnapshot.docs[0].data() as AppData;
+            const raw = querySnapshot.docs[0].data() as Partial<AppData>;
+            const base = emptyData();
+            const fresh: AppData = {
+              ...base,
+              ...raw,
+              profile: { ...base.profile, ...raw.profile },
+              settings: { ...base.settings, ...raw.settings },
+              links: raw.links ?? base.links,
+              socials: raw.socials ?? base.socials,
+            };
             setData(fresh);
             setState("found");
             try {

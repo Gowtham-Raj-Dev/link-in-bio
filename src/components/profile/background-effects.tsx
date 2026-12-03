@@ -19,11 +19,12 @@ export function BackgroundEffects({
 
   if (style === "dots") {
     return (
-      <div 
-        className="pointer-events-none absolute inset-0 opacity-20 mix-blend-overlay"
+      <div
+        className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: `radial-gradient(${theme.text} 2px, transparent 2px)`,
-          backgroundSize: '32px 32px'
+          backgroundImage: `radial-gradient(${color} 2px, transparent 2px)`,
+          backgroundSize: "26px 26px",
+          opacity: 0.24,
         }}
       />
     );
@@ -31,60 +32,65 @@ export function BackgroundEffects({
 
   if (style === "waves") {
     return (
-      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-10 mix-blend-overlay">
-        <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="absolute bottom-0 w-full h-full object-cover">
-          <path fill={theme.text} fillOpacity="1" d="M0,160L48,144C96,128,192,96,288,106.7C384,117,480,171,576,165.3C672,160,768,96,864,85.3C960,75,1056,117,1152,133.3C1248,149,1344,139,1392,133.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
-          <path fill={theme.text} fillOpacity="0.5" d="M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,234.7C672,245,768,235,864,208C960,181,1056,139,1152,133.3C1248,128,1344,160,1392,176L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <svg
+          viewBox="0 0 1440 360"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 left-0 h-[55%] w-full"
+        >
+          <path
+            fill={color}
+            fillOpacity="0.18"
+            d="M0,160L48,144C96,128,192,96,288,106.7C384,117,480,171,576,165.3C672,160,768,96,864,85.3C960,75,1056,117,1152,133.3C1248,149,1344,139,1392,133.3L1440,128L1440,360L0,360Z"
+          />
+          <path
+            fill={color}
+            fillOpacity="0.12"
+            d="M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,234.7C672,245,768,235,864,208C960,181,1056,139,1152,133.3C1248,128,1344,160,1392,176L1440,192L1440,360L0,360Z"
+          />
         </svg>
+        <div
+          className="absolute -right-24 -top-24 h-72 w-72 rounded-full blur-[90px]"
+          style={{ background: color, opacity: 0.14 }}
+        />
       </div>
     );
   }
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Animated glowing orbs / bubbles */}
       <motion.div
-        className="absolute -left-[20%] top-[5%] h-[50vw] w-[50vw] max-h-[500px] max-w-[500px] rounded-full blur-[80px]"
-        style={{ background: color, opacity: 0.35 }}
+        className="absolute -left-[18%] top-[5%] h-[50vw] max-h-[480px] w-[50vw] max-w-[480px] rounded-full blur-[80px]"
+        style={{ background: color, opacity: 0.3 }}
         animate={{
-          x: [0, 40, 0],
-          y: [0, 50, 0],
-          scale: [1, 1.1, 1],
+          x: [0, 36, 0],
+          y: [0, 44, 0],
+          scale: [1, 1.08, 1],
         }}
         transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
       />
-      
+
       <motion.div
-        className="absolute -right-[15%] top-[35%] h-[45vw] w-[45vw] max-h-[400px] max-w-[400px] rounded-full blur-[60px]"
-        style={{ background: theme.accent, opacity: 0.2 }}
+        className="absolute -right-[15%] top-[35%] h-[44vw] max-h-[400px] w-[44vw] max-w-[400px] rounded-full blur-[70px]"
+        style={{ background: theme.accent, opacity: 0.22 }}
         animate={{
-          x: [0, -30, 0],
-          y: [0, -60, 0],
-          scale: [1, 1.2, 1],
+          x: [0, -28, 0],
+          y: [0, -52, 0],
+          scale: [1, 1.15, 1],
         }}
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       />
-      
+
       <motion.div
-        className="absolute -bottom-[10%] left-[20%] h-[60vw] w-[60vw] max-h-[600px] max-w-[600px] rounded-full blur-[90px]"
-        style={{ background: color, opacity: 0.25 }}
+        className="absolute -bottom-[10%] left-[20%] h-[55vw] max-h-[540px] w-[55vw] max-w-[540px] rounded-full blur-[90px]"
+        style={{ background: color, opacity: 0.22 }}
         animate={{
-          x: [0, 50, 0],
-          y: [0, -30, 0],
+          x: [0, 40, 0],
+          y: [0, -24, 0],
           scale: [1, 1.05, 1],
         }}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 1 }}
       />
-
-      {/* Premium Texture Noise Overlay */}
-      <div className="absolute inset-0 mix-blend-overlay opacity-[0.08]">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <filter id="noiseFilter">
-            <feTurbulence type="fractalNoise" baseFrequency="0.75" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#noiseFilter)" />
-        </svg>
-      </div>
     </div>
   );
 }

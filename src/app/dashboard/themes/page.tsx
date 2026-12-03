@@ -38,6 +38,10 @@ const MOBILE_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["mobileLayout"]>; lab
   { id: "split-avatar", label: "Left Identity", desc: "Framed ID card bar & links below" },
   { id: "list-minimal", label: "Minimal Divider", desc: "Indexed borderless editorial list" },
   { id: "showcase", label: "Spotlight Hero", desc: "Highlighted lead card + 2-col grid" },
+  { id: "floating-card", label: "Glass Shell", desc: "Whole page inside elevated glass frame" },
+  { id: "zig-zag", label: "Alternating Flow", desc: "Mirrored left/right playful link rows" },
+  { id: "icon-strip", label: "Quick Tiles + Stack", desc: "Top 3 quick-launch tiles + stack" },
+  { id: "bold-brutal", label: "Neo Framed", desc: "Accent bar header & hard offset frames" },
 ];
 
 const DESKTOP_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["desktopLayout"]>; label: string; desc: string }[] = [
@@ -46,11 +50,24 @@ const DESKTOP_LAYOUT_OPTIONS: { id: NonNullable<ProfileData["desktopLayout"]>; l
   { id: "sidebar", label: "Full Sidebar", desc: "Edge-to-edge docked glass sidebar" },
   { id: "magazine", label: "Editorial Hero", desc: "Masthead hero + wide 2-col links" },
   { id: "centered", label: "Classic Centered", desc: "Single narrow stack on desktop" },
+  { id: "floating-split", label: "Framed Split Card", desc: "Floating glass split-pane container" },
+  { id: "top-bar", label: "App Top Bar", desc: "Compact horizontal bar + 3-col grid" },
+  { id: "three-col", label: "Studio 3-Col Grid", desc: "Centered hero + crisp 3-col link cards" },
+  { id: "spotlight-desktop", label: "Hero + 3-Col Desk", desc: "Full-width featured banner + 3-col" },
+  { id: "minimal-dir", label: "Editorial Index", desc: "Left bio + numbered hairline directory" },
+  { id: "right-split", label: "Right Profile Split", desc: "Wide links left, sticky profile right" },
+  { id: "wide-cards", label: "Widescreen Feed", desc: "Panoramic wide cards with bold type" },
 ];
 
 function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout"]> }) {
   return (
-    <div className="relative flex h-[62px] w-[42px] shrink-0 flex-col overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5">
+    <div
+      className={cn(
+        "relative flex h-[64px] w-[44px] shrink-0 flex-col overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5",
+        id === "floating-card" && "bg-primary/10 ring-1 ring-primary/40",
+        id === "bold-brutal" && "border-primary/70"
+      )}
+    >
       {id === "banner" && (
         <div className="brand-gradient -mx-1.5 -mt-1.5 mb-1 h-4 w-[calc(100%+12px)] shrink-0" />
       )}
@@ -67,6 +84,11 @@ function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary/70" />
           <span className="h-1 flex-1 rounded bg-foreground/50" />
         </div>
+      ) : id === "bold-brutal" ? (
+        <div className="mb-1.5 flex flex-col gap-0.5 border-l-2 border-primary pl-1">
+          <span className="h-2 w-2 rounded-full bg-primary/80" />
+          <span className="h-1 w-5 rounded bg-foreground/60" />
+        </div>
       ) : (
         <div className={`mb-1.5 flex flex-col items-center gap-0.5 ${id === "banner" ? "-mt-2.5" : ""}`}>
           <span className="h-3 w-3 rounded-full border border-background bg-primary/75" />
@@ -76,16 +98,32 @@ function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout
 
       {id === "cards" ? (
         <div className="grid flex-1 grid-cols-2 gap-1">
-          <span className="rounded bg-muted-foreground/20" />
-          <span className="rounded bg-muted-foreground/20" />
-          <span className="rounded bg-muted-foreground/20" />
-          <span className="rounded bg-muted-foreground/20" />
+          <span className="rounded bg-muted-foreground/25" />
+          <span className="rounded bg-muted-foreground/25" />
+          <span className="rounded bg-muted-foreground/25" />
+          <span className="rounded bg-muted-foreground/25" />
         </div>
       ) : id === "showcase" ? (
         <div className="grid flex-1 grid-cols-2 gap-1">
           <span className="col-span-2 h-3.5 rounded bg-primary/65" />
           <span className="rounded bg-muted-foreground/25" />
           <span className="rounded bg-muted-foreground/25" />
+        </div>
+      ) : id === "icon-strip" ? (
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="grid grid-cols-3 gap-0.5">
+            <span className="h-3 rounded-sm bg-primary/45" />
+            <span className="h-3 rounded-sm bg-primary/45" />
+            <span className="h-3 rounded-sm bg-primary/45" />
+          </div>
+          <span className="h-1.5 rounded bg-muted-foreground/25" />
+          <span className="h-1.5 rounded bg-muted-foreground/25" />
+        </div>
+      ) : id === "zig-zag" ? (
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="h-2 w-4/5 self-start rounded bg-primary/45" />
+          <span className="h-2 w-4/5 self-end rounded bg-muted-foreground/35" />
+          <span className="h-2 w-4/5 self-start rounded bg-primary/45" />
         </div>
       ) : id === "list-minimal" ? (
         <div className="flex flex-1 flex-col justify-between divide-y divide-border/80 rounded border border-border/60 px-1 py-0.5">
@@ -95,9 +133,14 @@ function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout
         </div>
       ) : id === "pills" ? (
         <div className="flex flex-1 flex-col gap-1">
-          <span className="h-2 rounded-full bg-primary/35" />
+          <span className="h-2 rounded-full bg-primary/40" />
           <span className="h-2 rounded-full bg-muted-foreground/25" />
           <span className="h-2 rounded-full bg-muted-foreground/25" />
+        </div>
+      ) : id === "bold-brutal" ? (
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="h-2 rounded-sm border border-primary/70 bg-background shadow-[2px_2px_0_0_currentColor] text-primary/70" />
+          <span className="h-2 rounded-sm border border-primary/70 bg-background shadow-[2px_2px_0_0_currentColor] text-primary/70" />
         </div>
       ) : id === "compact" ? (
         <div className="flex flex-1 flex-col gap-0.5">
@@ -119,7 +162,12 @@ function MobileLayoutDiagram({ id }: { id: NonNullable<ProfileData["mobileLayout
 
 function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayout"]> }) {
   return (
-    <div className="mb-2.5 flex h-12 w-full overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5">
+    <div
+      className={cn(
+        "mb-2.5 flex h-12 w-full overflow-hidden rounded-lg border border-border/80 bg-background/80 p-1.5",
+        id === "floating-split" && "bg-primary/10 ring-1 ring-primary/35"
+      )}
+    >
       {id === "sidebar" ? (
         <div className="flex h-full w-full gap-1.5">
           <div className="flex w-1/3 flex-col items-start justify-center gap-1 rounded bg-primary/20 p-1">
@@ -133,7 +181,7 @@ function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayo
             <span className="rounded bg-muted-foreground/25" />
           </div>
         </div>
-      ) : id === "split" ? (
+      ) : id === "split" || id === "floating-split" ? (
         <div className="flex h-full w-full items-center gap-2 px-1">
           <div className="flex w-2/5 flex-col items-start gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-primary/75" />
@@ -144,6 +192,31 @@ function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayo
             <span className="h-2 rounded bg-muted-foreground/30" />
             <span className="h-2 rounded bg-muted-foreground/25" />
             <span className="h-2 rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "right-split" ? (
+        <div className="flex h-full w-full items-center gap-2 px-1">
+          <div className="flex flex-1 flex-col gap-1">
+            <span className="h-2 rounded bg-muted-foreground/30" />
+            <span className="h-2 rounded bg-muted-foreground/25" />
+            <span className="h-2 rounded bg-muted-foreground/25" />
+          </div>
+          <div className="flex w-2/5 flex-col items-start gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary/75" />
+            <span className="h-1 w-full rounded bg-foreground/50" />
+            <span className="h-0.5 w-2/3 rounded bg-muted-foreground/40" />
+          </div>
+        </div>
+      ) : id === "minimal-dir" ? (
+        <div className="flex h-full w-full items-center gap-2 px-1">
+          <div className="flex w-1/3 flex-col items-start gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary/75" />
+            <span className="h-1 w-full rounded bg-foreground/50" />
+          </div>
+          <div className="flex flex-1 flex-col justify-between divide-y divide-border/80 rounded border border-border/70 px-1.5 py-0.5">
+            <span className="h-1.5 w-full" />
+            <span className="h-1.5 w-full" />
+            <span className="h-1.5 w-full" />
           </div>
         </div>
       ) : id === "bento" ? (
@@ -157,6 +230,36 @@ function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayo
             <span className="rounded bg-muted-foreground/25" />
           </div>
         </div>
+      ) : id === "top-bar" ? (
+        <div className="flex h-full w-full flex-col gap-1">
+          <div className="flex items-center justify-between rounded bg-muted-foreground/20 px-1.5 py-0.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
+            <span className="h-1 w-4 rounded bg-primary/50" />
+          </div>
+          <div className="grid flex-1 grid-cols-3 gap-1">
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "three-col" ? (
+        <div className="flex h-full w-full flex-col items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-primary/75" />
+          <div className="grid w-full flex-1 grid-cols-3 gap-1">
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
+      ) : id === "spotlight-desktop" ? (
+        <div className="flex h-full w-full flex-col gap-1">
+          <span className="h-2.5 w-full rounded bg-primary/65" />
+          <div className="grid flex-1 grid-cols-3 gap-1">
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+            <span className="rounded bg-muted-foreground/25" />
+          </div>
+        </div>
       ) : id === "magazine" ? (
         <div className="flex h-full w-full flex-col items-center gap-1">
           <span className="h-1.5 w-10 rounded bg-primary/70" />
@@ -165,6 +268,12 @@ function DesktopLayoutDiagram({ id }: { id: NonNullable<ProfileData["desktopLayo
             <span className="rounded bg-muted-foreground/25" />
             <span className="rounded bg-muted-foreground/25" />
           </div>
+        </div>
+      ) : id === "wide-cards" ? (
+        <div className="mx-auto flex h-full w-4/5 flex-col items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-primary/75" />
+          <span className="h-2 w-full rounded bg-muted-foreground/30" />
+          <span className="h-2 w-full rounded bg-muted-foreground/25" />
         </div>
       ) : (
         <div className="mx-auto flex h-full w-1/2 flex-col items-center gap-1">
@@ -1045,7 +1154,7 @@ export default function ThemesPage() {
                 })}
               </div>
 
-              {(data.profile.desktopLayout || "split") !== "centered" && (
+              {!["centered", "minimal-dir", "wide-cards"].includes(data.profile.desktopLayout || "split") && (
                 <div>
                   <Label className="mb-2 block">Desktop Link Columns</Label>
                   <div className="flex flex-wrap gap-2">

@@ -126,8 +126,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
     (s) => socials[s.key as SocialPlatform]
   );
 
-  // A custom photo or colour replaces the theme background. The cover banner
-  // would clash with a photo, so those pages fall back to the centred layout.
+  // A custom photo or colour replaces the theme background.
   let bgValue = profile.customBg || theme.background;
   if (bgValue.includes("url(") && bgValue.includes(" center/cover no-repeat fixed")) {
     bgValue = bgValue.replace(" center/cover no-repeat fixed", "");
@@ -152,13 +151,25 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const desktopMode = allowDesktop ? profile.desktopLayout || "split" : "centered";
   const mobileMode = profile.mobileLayout || "stack";
 
+  // 12 Desktop modes
   const isDesktopSplit = allowDesktop && desktopMode === "split";
+  const isDesktopFloatingSplit = allowDesktop && desktopMode === "floating-split";
+  const isDesktopRightSplit = allowDesktop && desktopMode === "right-split";
+  const isDesktopMinimalDir = allowDesktop && desktopMode === "minimal-dir";
+  const isDesktopTwoColSplit =
+    isDesktopSplit || isDesktopFloatingSplit || isDesktopRightSplit || isDesktopMinimalDir;
+
   const isDesktopBento = allowDesktop && desktopMode === "bento";
   const isDesktopSidebar = allowDesktop && desktopMode === "sidebar";
   const isDesktopMagazine = allowDesktop && desktopMode === "magazine";
+  const isDesktopTopBar = allowDesktop && desktopMode === "top-bar";
+  const isDesktopThreeCol = allowDesktop && desktopMode === "three-col";
+  const isDesktopSpotlight = allowDesktop && desktopMode === "spotlight-desktop";
+  const isDesktopWideCards = allowDesktop && desktopMode === "wide-cards";
   const isDesktopCentered = !allowDesktop || desktopMode === "centered";
-  const isDesktopLeftAligned = isDesktopSplit || isDesktopSidebar;
+  const isDesktopLeftAligned = isDesktopTwoColSplit || isDesktopSidebar;
 
+  // 12 Mobile modes
   const mobileActive = !isPreviewDesktop;
   const isMobileCompact = mobileActive && mobileMode === "compact";
   const isMobileCards = mobileActive && mobileMode === "cards";
@@ -167,11 +178,14 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const isMobileSplitAvatar = mobileActive && mobileMode === "split-avatar";
   const isMobileMinimal = mobileActive && mobileMode === "list-minimal";
   const isMobileShowcase = mobileActive && mobileMode === "showcase";
+  const isMobileFloatingCard = mobileActive && mobileMode === "floating-card";
+  const isMobileZigZag = mobileActive && mobileMode === "zig-zag";
+  const isMobileIconStrip = mobileActive && mobileMode === "icon-strip";
+  const isMobileBoldBrutal = mobileActive && mobileMode === "bold-brutal";
 
   const textColor = (hasCustomBg && profile.customColor) || theme.text;
   const mutedColor = hasCustomBg && profile.customColor ? textColor : theme.muted;
   const accent = profile.accentColor || theme.accent;
-  // Determine surface brightness from text luminance so "New" light themes (Candy, Pop, Paper & Ink) work correctly.
   const isLightTheme = !isLightHex(textColor);
 
   const shape = profile.buttonShape || theme.shape;
@@ -290,14 +304,19 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           ? `h-[88px] w-[88px] ${d("h-28 w-28", "lg:h-28 lg:w-28")}`
           : "h-[88px] w-[88px]";
 
-  const surfaceCardBg = isLightTheme ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.06)";
+  const surfaceCardBg = isLightTheme ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.07)";
   const surfaceBorderColor = isLightTheme ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.12)";
-  const subtleDividerColor = isLightTheme ? "rgba(0,0,0,0.11)" : "rgba(255,255,255,0.14)";
+  const subtleDividerColor = isLightTheme ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.14)";
+  const contrastAccentText = isLightHex(accent) ? "#111111" : "#ffffff";
 
   const socialButtons = settings.showSocialIcons && activeSocials.length > 0 && (
     <div
       className={`mt-5 flex flex-wrap gap-2.5 ${
-        isMobileSplitAvatar ? `justify-start ${d(isDesktopLeftAligned ? "justify-start" : "justify-center", isDesktopLeftAligned ? "lg:justify-start" : "lg:justify-center")}` : isMobileCompact ? `justify-start ${d(isDesktopLeftAligned ? "justify-start" : "justify-center", isDesktopLeftAligned ? "lg:justify-start" : "lg:justify-center")}` : isDesktopLeftAligned ? `justify-center ${d("justify-start", "lg:justify-start")}` : "justify-center"
+        isMobileSplitAvatar || isMobileCompact || isMobileBoldBrutal
+          ? `justify-start ${d(isDesktopLeftAligned ? "justify-start" : "justify-center", isDesktopLeftAligned ? "lg:justify-start" : "lg:justify-center")}`
+          : isDesktopLeftAligned
+            ? `justify-center ${d("justify-start", "lg:justify-start")}`
+            : "justify-center"
       } ${
         isMobilePills ? `rounded-full px-3 py-1.5 ${d("rounded-none px-0 py-0 bg-transparent border-0", "lg:rounded-none lg:px-0 lg:py-0")}` : ""
       }`}
@@ -333,7 +352,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const metaLinks = (profile.location || profile.website) && (
     <div
       className={`mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium ${
-        isMobileSplitAvatar || isMobileCompact
+        isMobileSplitAvatar || isMobileCompact || isMobileBoldBrutal
           ? `justify-start ${d(isDesktopLeftAligned || isDesktopBento ? "justify-start" : "justify-center", isDesktopLeftAligned || isDesktopBento ? "lg:justify-start" : "lg:justify-center")}`
           : isDesktopLeftAligned || isDesktopBento
             ? `justify-center ${d("justify-start", "lg:justify-start")}`
@@ -361,23 +380,30 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
     </div>
   );
 
-  // Desktop Bento Banner Header (rendered exclusively on desktop viewport for bento mode)
-  const bentoDesktopHeader = isDesktopBento && (
+  // Desktop wide horizontal profile header for Bento Grid & Top Bar
+  const wideDesktopHeader = (isDesktopBento || isDesktopTopBar) && (
     <div
-      className={`${desktopOnlyVis} w-full items-center justify-between gap-8 rounded-3xl p-7`}
+      className={`${desktopOnlyVis} w-full items-center justify-between gap-6 ${
+        isDesktopTopBar ? "rounded-2xl px-6 py-4" : "rounded-3xl p-7"
+      }`}
       style={{
         background: theme.card || surfaceCardBg,
         border: theme.cardBorder || `1px solid ${surfaceBorderColor}`,
-        boxShadow: isLightTheme ? "0 18px 40px -24px rgba(0,0,0,0.14)" : "0 24px 48px -28px rgba(0,0,0,0.55)",
+        boxShadow: isLightTheme ? "0 16px 36px -24px rgba(0,0,0,0.14)" : "0 24px 48px -28px rgba(0,0,0,0.55)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
       }}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-6">
-        {renderAvatar("h-24 w-24")}
+      <div className="flex min-w-0 flex-1 items-center gap-5">
+        {renderAvatar(isDesktopTopBar ? "h-14 w-14" : "h-24 w-24")}
         <div className="min-w-0 flex-1 text-left">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[32px] font-bold leading-tight tracking-tight" style={{ fontFamily: headingFont }}>
+            <h1
+              className={`font-bold leading-tight tracking-tight ${
+                isDesktopTopBar ? "text-[22px]" : "text-[32px]"
+              }`}
+              style={{ fontFamily: headingFont }}
+            >
               {profile.displayName || "Your Name"}
             </h1>
             {profile.username && (
@@ -390,15 +416,23 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
             )}
           </div>
           {profile.bio && (
-            <p className="mt-2 max-w-xl whitespace-pre-line text-[14.5px] leading-relaxed opacity-90">
+            <p
+              className={`max-w-xl whitespace-pre-line leading-relaxed opacity-90 ${
+                isDesktopTopBar ? "mt-0.5 truncate text-xs" : "mt-2 text-[14.5px]"
+              }`}
+            >
               {profile.bio}
             </p>
           )}
-          {metaLinks}
+          {!isDesktopTopBar && metaLinks}
         </div>
       </div>
       {settings.showSocialIcons && activeSocials.length > 0 && (
-        <div className="flex max-w-[220px] shrink-0 flex-wrap justify-end gap-2">
+        <div
+          className={`flex shrink-0 flex-wrap justify-end gap-2 ${
+            isDesktopTopBar ? "max-w-[320px]" : "max-w-[220px]"
+          }`}
+        >
           {activeSocials.map((s) => (
             <a
               key={s.key}
@@ -407,7 +441,9 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
               rel="noopener noreferrer"
               onClick={() => handleLinkClick(s.key)}
               aria-label={s.label}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-200 hover:-translate-y-0.5"
+              className={`flex items-center justify-center rounded-2xl transition-transform duration-200 hover:-translate-y-0.5 ${
+                isDesktopTopBar ? "h-9 w-9" : "h-10 w-10"
+              }`}
               style={{
                 background: btnBg,
                 color: btnText,
@@ -426,20 +462,26 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const standardHeader = (
     <div
-      className={`flex flex-col ${isDesktopBento ? mobileOnlyVis : ""} ${
+      className={`flex flex-col ${isDesktopBento || isDesktopTopBar ? mobileOnlyVis : ""} ${
         isMobileSplitAvatar
           ? `w-full items-start rounded-2xl border p-4 text-left ${d(
               "rounded-none border-0 bg-transparent p-0",
               "lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
             )} ${isDesktopLeftAligned ? d("items-start text-left", "lg:items-start lg:text-left") : d("items-center text-center", "lg:items-center lg:text-center")}`
-          : isMobileCompact
-            ? `w-full items-start text-left ${isDesktopLeftAligned ? d("items-start text-left", "lg:items-start lg:text-left") : d("items-center text-center", "lg:items-center lg:text-center")}`
-            : `items-center text-center ${isDesktopLeftAligned ? d("items-start text-left", "lg:items-start lg:text-left") : ""}`
+          : isMobileBoldBrutal
+            ? `w-full items-start border-l-4 pl-4 text-left ${d(
+                isDesktopLeftAligned ? "border-l-0 pl-0 items-start text-left" : "border-l-0 pl-0 items-center text-center",
+                isDesktopLeftAligned ? "lg:border-l-0 lg:pl-0 lg:items-start lg:text-left" : "lg:border-l-0 lg:pl-0 lg:items-center lg:text-center"
+              )}`
+            : isMobileCompact
+              ? `w-full items-start text-left ${isDesktopLeftAligned ? d("items-start text-left", "lg:items-start lg:text-left") : d("items-center text-center", "lg:items-center lg:text-center")}`
+              : `items-center text-center ${isDesktopLeftAligned ? d("items-start text-left", "lg:items-start lg:text-left") : ""}`
       } ${isDesktopMagazine ? d("border-b pb-9", "lg:border-b lg:pb-9") : ""}`}
       style={{
         ...(isMobileSplitAvatar && !isPreviewDesktop
           ? { background: theme.card || surfaceCardBg, borderColor: surfaceBorderColor }
           : {}),
+        ...(isMobileBoldBrutal && !isPreviewDesktop ? { borderLeftColor: accent } : {}),
         ...(isDesktopMagazine && (isPreviewDesktop || allowDesktop)
           ? { borderBottomColor: subtleDividerColor }
           : {}),
@@ -547,7 +589,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const header = (
     <>
-      {bentoDesktopHeader}
+      {wideDesktopHeader}
       {standardHeader}
     </>
   );
@@ -556,11 +598,23 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const useDesktopTwoCols =
     allowDesktop &&
     !isDesktopCentered &&
+    !isDesktopWideCards &&
+    !isDesktopMinimalDir &&
     !isDesktopBento &&
+    !isDesktopTopBar &&
+    !isDesktopThreeCol &&
+    !isDesktopSpotlight &&
     (profile.cardColumns === 2 ||
       (profile.cardColumns === undefined && (isDesktopMagazine ? linkCount >= 2 : linkCount >= 4)));
-  const useBentoThreeCols = isDesktopBento && profile.cardColumns === undefined;
-  const useBentoTwoCols = isDesktopBento && profile.cardColumns === 2;
+
+  const useDesktopThreeCols =
+    allowDesktop &&
+    (isDesktopBento || isDesktopTopBar || isDesktopThreeCol || isDesktopSpotlight) &&
+    profile.cardColumns === undefined;
+  const useDesktopGridTwoCols =
+    allowDesktop &&
+    (isDesktopBento || isDesktopTopBar || isDesktopThreeCol || isDesktopSpotlight) &&
+    profile.cardColumns === 2;
 
   const linkListMobileCls = isMobileCompact
     ? "mt-4 flex flex-col gap-1.5"
@@ -570,56 +624,68 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
         ? "mt-6 flex flex-col gap-3.5"
         : isMobileCards || isMobileShowcase
           ? "mt-6 grid grid-cols-2 gap-2.5"
-          : "mt-6 flex flex-col gap-3";
+          : isMobileIconStrip
+            ? "mt-6 grid grid-cols-6 gap-2.5"
+            : isMobileZigZag
+              ? "mt-6 flex flex-col gap-3"
+              : "mt-6 flex flex-col gap-3";
 
   const linkListDesktopCls = !allowDesktop
     ? ""
-    : isDesktopBento
-      ? useBentoThreeCols
+    : isDesktopMinimalDir
+      ? d("mt-0 flex flex-col gap-0 divide-y rounded-2xl border px-5 py-1", "lg:mt-0 lg:flex lg:flex-col lg:gap-0 lg:divide-y lg:rounded-2xl lg:border lg:px-5 lg:py-1")
+      : useDesktopThreeCols
         ? d("mt-6 grid grid-cols-3 gap-4", "lg:mt-6 lg:grid lg:grid-cols-3 lg:gap-4")
-        : useBentoTwoCols
-          ? d("mt-6 grid grid-cols-2 gap-4", "lg:mt-6 lg:grid lg:grid-cols-2 lg:gap-4")
-          : d("mt-6 flex flex-col gap-3", "lg:mt-6 lg:flex lg:flex-col lg:gap-3")
-      : useDesktopTwoCols
-        ? d("grid grid-cols-2 gap-3.5", "lg:grid lg:grid-cols-2 lg:gap-3.5")
-        : d("flex flex-col gap-3", "lg:flex lg:flex-col lg:gap-3");
+        : useDesktopGridTwoCols || useDesktopTwoCols
+          ? d("grid grid-cols-2 gap-3.5", "lg:grid lg:grid-cols-2 lg:gap-3.5")
+          : d("flex flex-col gap-3", "lg:flex lg:flex-col lg:gap-3");
 
   const linkListDesktopExtrasCls = !allowDesktop
     ? ""
-    : isMobileMinimal
-      ? d("divide-y-0 rounded-none border-0 p-0", "lg:divide-y-0 lg:rounded-none lg:border-0 lg:p-0")
+    : isMobileMinimal && !isDesktopMinimalDir
+      ? d("divide-y-0 rounded-none border-0 p-0 bg-transparent", "lg:divide-y-0 lg:rounded-none lg:border-0 lg:p-0")
       : "";
 
   const linkListSpacingDesktopCls = isDesktopLeftAligned
     ? d("mt-0", "lg:mt-0")
     : isDesktopMagazine
       ? d("mt-9", "lg:mt-9")
-      : isDesktopBento
+      : isDesktopBento || isDesktopTopBar || isDesktopThreeCol || isDesktopSpotlight
         ? d("mt-6", "lg:mt-6")
         : "";
 
   const firstLinkIdx = links.findIndex((l) => l.type !== "header" && !embedFor(l.url));
-  const linkSpanTwoCls = `${isMobileCards || isMobileShowcase ? "col-span-2" : ""} ${
-    useBentoThreeCols
+  const linkSpanTwoCls = `${isMobileCards || isMobileShowcase ? "col-span-2" : isMobileIconStrip ? "col-span-6" : ""} ${
+    useDesktopThreeCols
       ? d("col-span-3", "lg:col-span-3")
-      : useBentoTwoCols || useDesktopTwoCols
+      : useDesktopGridTwoCols || useDesktopTwoCols
         ? d("col-span-2", "lg:col-span-2")
         : ""
   }`;
 
-  const dRadius = shape === "pill" ? "9999px" : isDesktopBento ? "22px" : radius;
+  const dRadius = isDesktopMinimalDir
+    ? "0px"
+    : shape === "pill"
+      ? "9999px"
+      : isDesktopBento
+        ? "22px"
+        : radius;
   const dIconRadius =
     shape === "pill" ? "9999px" : shape === "rounded" ? "12px" : "6px";
-
-  const contrastAccentText = isLightHex(accent) ? "#111111" : "#ffffff";
 
   const linkList = (
     <div
       className={`${linkListMobileCls} ${linkListDesktopCls} ${linkListDesktopExtrasCls} ${linkListSpacingDesktopCls}`}
       style={
-        isMobileMinimal && !isPreviewDesktop
+        (isMobileMinimal && !isPreviewDesktop) || (isDesktopMinimalDir && (isPreviewDesktop || allowDesktop))
           ? {
-              background: theme.card || surfaceCardBg,
+              background: isPreviewDesktop
+                ? isDesktopMinimalDir
+                  ? theme.card || surfaceCardBg
+                  : "transparent"
+                : isMobileMinimal || isDesktopMinimalDir
+                  ? theme.card || surfaceCardBg
+                  : undefined,
               borderColor: subtleDividerColor,
             }
           : undefined
@@ -653,9 +719,8 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           );
         }
 
-        const currentLinkNum = String(
-          links.slice(0, i + 1).filter((l) => l.type !== "header").length
-        ).padStart(2, "0");
+        const regularIndex = links.slice(0, i + 1).filter((l) => l.type !== "header").length;
+        const currentLinkNum = String(regularIndex).padStart(2, "0");
         const animClass =
           link.animation && link.animation !== "none" ? `anim-${link.animation}` : "";
         const embedUrl = embedFor(link.url);
@@ -685,73 +750,133 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           );
         }
 
-        const isSpotlight = isMobileShowcase && i === firstLinkIdx;
-        const isBentoLead = isDesktopBento && useBentoThreeCols && linkCount >= 3 && i === firstLinkIdx;
+        const isSpotlightMobile = isMobileShowcase && i === firstLinkIdx;
+        const isSpotlightDesktop = isDesktopSpotlight && i === firstLinkIdx;
+        const isIconStripTile = isMobileIconStrip && regularIndex <= 3;
+        const isZigOdd = isMobileZigZag && regularIndex % 2 === 0;
+        const isBentoLead = isDesktopBento && useDesktopThreeCols && linkCount >= 3 && i === firstLinkIdx;
 
         // Per-item grid span classes
-        const itemSpanCls = isSpotlight
-          ? `col-span-2 ${isBentoLead ? "" : d("col-span-1", "lg:col-span-1")}`
-          : isBentoLead
-            ? d("col-span-2", "lg:col-span-2")
-            : "";
+        const itemSpanCls = isMobileIconStrip
+          ? isIconStripTile
+            ? `col-span-2 ${d(
+                useDesktopThreeCols ? "col-span-1" : "col-span-1",
+                useDesktopThreeCols ? "lg:col-span-1" : "lg:col-span-1"
+              )}`
+            : `col-span-6 ${d("col-span-1", "lg:col-span-1")}`
+          : isSpotlightMobile
+            ? `col-span-2 ${
+                isBentoLead
+                  ? d("col-span-2", "lg:col-span-2")
+                  : isSpotlightDesktop
+                    ? d(useDesktopThreeCols ? "col-span-3" : "col-span-2", useDesktopThreeCols ? "lg:col-span-3" : "lg:col-span-2")
+                    : d("col-span-1", "lg:col-span-1")
+              }`
+            : isSpotlightDesktop
+              ? d(
+                  useDesktopThreeCols ? "col-span-3" : useDesktopGridTwoCols ? "col-span-2" : "",
+                  useDesktopThreeCols ? "lg:col-span-3" : useDesktopGridTwoCols ? "lg:col-span-2" : ""
+                )
+              : isBentoLead
+                ? d("col-span-2", "lg:col-span-2")
+                : "";
 
         // Mobile per-link CSS custom properties
         const mBg = isMobileMinimal
           ? "transparent"
-          : isSpotlight
+          : isSpotlightMobile
             ? accent
-            : isMobilePills && buttonStyleMode === "default"
-              ? theme.buttonBg
+            : isMobileBoldBrutal
+              ? isLightTheme ? "#ffffff" : "#111111"
               : btnBg;
-        const mText = isMobileMinimal ? textColor : isSpotlight ? contrastAccentText : btnText;
+        const mText = isMobileMinimal
+          ? textColor
+          : isSpotlightMobile
+            ? contrastAccentText
+            : isMobileBoldBrutal
+              ? isLightTheme ? "#111111" : "#ffffff"
+              : btnText;
         const mBorder = isMobileMinimal
           ? "none"
-          : isSpotlight
+          : isSpotlightMobile
             ? `2px solid ${accent}`
-            : btnBorder;
+            : isMobileBoldBrutal
+              ? `2px solid ${accent}`
+              : btnBorder;
         const mShadow = isMobileMinimal
           ? "none"
-          : isSpotlight
+          : isSpotlightMobile
             ? `0 16px 32px -12px ${accent}`
-            : btnShadow || "none";
+            : isMobileBoldBrutal
+              ? `4px 4px 0 ${accent}`
+              : btnShadow || "none";
         const mRadius = isMobileMinimal
           ? "0px"
           : isMobilePills
             ? "9999px"
-            : isMobileCards || isMobileShowcase
-              ? "20px"
-              : radius;
+            : isMobileBoldBrutal
+              ? "8px"
+              : isMobileCards || isMobileShowcase || isIconStripTile
+                ? "18px"
+                : radius;
         const mIconBg = isMobileMinimal
           ? "transparent"
-          : isSpotlight
+          : isSpotlightMobile
             ? isLightHex(accent)
               ? "rgba(0,0,0,0.12)"
               : "rgba(255,255,255,0.22)"
             : iconBg;
         const mIconRadius = isMobilePills
           ? "9999px"
-          : isMobileCards || isMobileShowcase
+          : isMobileCards || isMobileShowcase || isIconStripTile
             ? "14px"
-            : shape === "pill"
-              ? "9999px"
-              : shape === "rounded"
-                ? "12px"
-                : "4px";
+            : isMobileBoldBrutal
+              ? "6px"
+              : shape === "pill"
+                ? "9999px"
+                : shape === "rounded"
+                  ? "12px"
+                  : "4px";
 
-        // Card flex direction / spacing (mobile base + desktop overrides)
-        const mobileCardCls = isMobileCards
-          ? "min-h-[112px] flex-col items-center justify-center gap-2 px-3 py-4 text-center"
-          : isMobileShowcase
-            ? isSpotlight
-              ? "min-h-[108px] flex-col items-start justify-between gap-3 p-4 text-left"
-              : "min-h-[96px] flex-col items-start justify-between gap-2 p-3.5 text-left"
-            : isMobileCompact
-              ? "min-h-[42px] items-center gap-2.5 py-1.5 pl-1.5 pr-3"
-              : isMobileMinimal
-                ? "min-h-[52px] items-center gap-3 px-0.5 py-3"
-                : isMobilePills
-                  ? "min-h-[56px] items-center gap-3 py-1.5 pl-2 pr-2"
-                  : "min-h-[60px] items-center gap-3 py-2 pl-2 pr-4";
+        // Desktop per-link CSS custom properties
+        const dBg = isDesktopMinimalDir
+          ? "transparent"
+          : isSpotlightDesktop
+            ? accent
+            : btnBg;
+        const dText = isDesktopMinimalDir
+          ? textColor
+          : isSpotlightDesktop
+            ? contrastAccentText
+            : btnText;
+        const dBorder = isDesktopMinimalDir
+          ? "none"
+          : isSpotlightDesktop
+            ? `2px solid ${accent}`
+            : btnBorder;
+        const dShadow = isDesktopMinimalDir
+          ? "none"
+          : isSpotlightDesktop
+            ? `0 18px 36px -14px ${accent}`
+            : btnShadow || "none";
+
+        // Card layout classes
+        const mobileCardCls =
+          isMobileCards || isIconStripTile
+            ? "min-h-[96px] flex-col items-center justify-center gap-2 px-2.5 py-3.5 text-center"
+            : isMobileShowcase
+              ? isSpotlightMobile
+                ? "min-h-[108px] flex-col items-start justify-between gap-3 p-4 text-left"
+                : "min-h-[96px] flex-col items-start justify-between gap-2 p-3.5 text-left"
+              : isMobileCompact
+                ? "min-h-[42px] items-center gap-2.5 py-1.5 pl-1.5 pr-3"
+                : isMobileMinimal
+                  ? "min-h-[52px] items-center gap-3 px-0.5 py-3"
+                  : isMobilePills
+                    ? "min-h-[56px] items-center gap-3 py-1.5 pl-2 pr-2"
+                    : isZigOdd
+                      ? "min-h-[60px] flex-row-reverse items-center gap-3 py-2 pl-4 pr-2 text-right"
+                      : "min-h-[60px] items-center gap-3 py-2 pl-2 pr-4";
 
         const desktopCardCls = !allowDesktop
           ? ""
@@ -760,10 +885,25 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 "min-h-[126px] flex-col items-start justify-between gap-4 p-5 text-left",
                 "lg:min-h-[126px] lg:flex-col lg:items-start lg:justify-between lg:gap-4 lg:p-5 lg:text-left"
               )
-            : d(
-                "min-h-[66px] flex-row items-center justify-start gap-3 py-2.5 pl-2.5 pr-5 text-left",
-                "lg:min-h-[66px] lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5 lg:text-left"
-              );
+            : isDesktopSpotlight && isSpotlightDesktop
+              ? d(
+                  "min-h-[120px] flex-row items-center justify-between gap-5 px-7 py-6 text-left",
+                  "lg:min-h-[120px] lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:px-7 lg:py-6 lg:text-left"
+                )
+              : isDesktopMinimalDir
+                ? d(
+                    "min-h-[56px] flex-row items-center justify-start gap-4 px-1 py-3.5 text-left",
+                    "lg:min-h-[56px] lg:flex-row lg:items-center lg:justify-start lg:gap-4 lg:px-1 lg:py-3.5 lg:text-left"
+                  )
+                : isDesktopWideCards
+                  ? d(
+                      "min-h-[78px] flex-row items-center justify-start gap-4 px-4 py-3 text-left",
+                      "lg:min-h-[78px] lg:flex-row lg:items-center lg:justify-start lg:gap-4 lg:px-4 lg:py-3 lg:text-left"
+                    )
+                  : d(
+                      "min-h-[66px] flex-row items-center justify-start gap-3 py-2.5 pl-2.5 pr-5 text-left",
+                      "lg:min-h-[66px] lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:py-2.5 lg:pl-2.5 lg:pr-5 lg:text-left"
+                    );
 
         return (
           <Wrapper key={link.id} {...itemProps(i)} className={itemSpanCls}>
@@ -780,27 +920,31 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                   "--m-border": mBorder,
                   "--m-shadow": mShadow,
                   "--m-radius": mRadius,
-                  "--m-blur": isMobileMinimal || isSpotlight ? "none" : blur || "none",
+                  "--m-blur": isMobileMinimal || isSpotlightMobile || isMobileBoldBrutal ? "none" : blur || "none",
                   "--m-icon-bg": mIconBg,
                   "--m-icon-radius": mIconRadius,
-                  "--d-bg": btnBg,
-                  "--d-text": btnText,
-                  "--d-border": btnBorder,
-                  "--d-shadow": btnShadow || "none",
+                  "--d-bg": dBg,
+                  "--d-text": dText,
+                  "--d-border": dBorder,
+                  "--d-shadow": dShadow,
                   "--d-radius": dRadius,
-                  "--d-blur": blur || "none",
-                  "--d-icon-bg": iconBg,
+                  "--d-blur": isDesktopMinimalDir || isSpotlightDesktop ? "none" : blur || "none",
+                  "--d-icon-bg": isDesktopMinimalDir
+                    ? "transparent"
+                    : isSpotlightDesktop
+                      ? isLightHex(accent)
+                        ? "rgba(0,0,0,0.12)"
+                        : "rgba(255,255,255,0.22)"
+                      : iconBg,
                   "--d-icon-radius": dIconRadius,
-                  borderBottomColor: isMobileMinimal ? subtleDividerColor : undefined,
+                  borderBottomColor: isMobileMinimal || isDesktopMinimalDir ? subtleDividerColor : undefined,
                 } as React.CSSProperties
               }
             >
               {/* Spotlight Hero top row (Mobile only) */}
-              {isSpotlight && (
+              {isSpotlightMobile && (
                 <div className={`${mobileOnlyVis} flex w-full items-center justify-between gap-2`}>
-                  <span
-                    className="pv-icon flex h-10 w-10 items-center justify-center"
-                  >
+                  <span className="pv-icon flex h-10 w-10 items-center justify-center">
                     <Icon name={link.icon} className="h-5 w-5" />
                   </span>
                   <span
@@ -825,28 +969,36 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 </div>
               )}
 
-              {/* Mobile Minimal Index Badge */}
-              {isMobileMinimal && (
+              {/* Index Badge for Minimal Divider (mobile) OR Editorial Index (desktop) */}
+              {(isMobileMinimal || isDesktopMinimalDir) && (
                 <span
-                  className={`${mobileOnlyVis} w-5 shrink-0 font-mono text-[11px] font-semibold opacity-55`}
+                  className={`${
+                    isMobileMinimal && isDesktopMinimalDir
+                      ? ""
+                      : isMobileMinimal
+                        ? mobileOnlyVis
+                        : desktopOnlyVis
+                  } w-6 shrink-0 font-mono text-xs font-semibold opacity-55`}
                 >
                   {currentLinkNum}
                 </span>
               )}
 
-              {/* Standard Icon (hidden when Spotlight mobile or Desktop Bento already showed top-row icon) */}
-              {(!isSpotlight || isPreviewDesktop) && (
+              {/* Standard Icon */}
+              {(!isSpotlightMobile || isPreviewDesktop) && (
                 <span
                   className={`pv-icon flex shrink-0 items-center justify-center ${
-                    isSpotlight ? desktopOnlyVis : isDesktopBento ? mobileOnlyVis : ""
+                    isSpotlightMobile ? desktopOnlyVis : isDesktopBento ? mobileOnlyVis : ""
                   } ${
                     isMobileCompact
                       ? `h-8 w-8 ${d("h-11 w-11", "lg:h-11 lg:w-11")}`
-                      : isMobileMinimal
-                        ? `h-7 w-7 ${d("h-11 w-11", "lg:h-11 lg:w-11")}`
-                        : isMobileShowcase && !isSpotlight
-                          ? `h-9 w-9 ${d("h-11 w-11", "lg:h-11 lg:w-11")}`
-                          : "h-11 w-11"
+                      : isMobileMinimal || isDesktopMinimalDir
+                        ? `h-8 w-8 ${d("h-9 w-9", "lg:h-9 lg:w-9")}`
+                        : isDesktopWideCards
+                          ? `h-11 w-11 ${d("h-13 w-13", "lg:h-13 lg:w-13")}`
+                          : isMobileShowcase && !isSpotlightMobile
+                            ? `h-9 w-9 ${d("h-11 w-11", "lg:h-11 lg:w-11")}`
+                            : "h-11 w-11"
                   }`}
                 >
                   <Icon
@@ -860,27 +1012,29 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 </span>
               )}
 
-              {/* Title + optional domain */}
+              {/* Title + domain */}
               <span
                 className={`flex min-w-0 flex-1 flex-col ${
-                  isMobileCards
+                  isMobileCards || isIconStripTile
                     ? `w-full text-center ${d("text-left", "lg:text-left")}`
                     : isMobilePills
                       ? `text-center ${d("text-left", "lg:text-left")}`
-                      : isMobileShowcase && !isSpotlight
-                        ? `w-full text-left`
+                      : isZigOdd
+                        ? `text-right ${d("text-left", "lg:text-left")}`
                         : "w-full text-left"
                 }`}
               >
                 <span
                   className={`truncate font-semibold leading-snug ${
-                    isMobileCompact
-                      ? `text-[13.5px] ${d("text-[15px]", "lg:text-[15px]")}`
-                      : isSpotlight
-                        ? `text-[16px] ${d("text-[15px]", "lg:text-[15px]")}`
-                        : isMobileShowcase
-                          ? `text-[13.5px] ${d("text-[15px]", "lg:text-[15px]")}`
-                          : "text-[15px]"
+                    isMobileCompact || isIconStripTile
+                      ? `text-[12.5px] ${d("text-[15px]", "lg:text-[15px]")}`
+                      : isSpotlightMobile || isSpotlightDesktop
+                        ? `text-[17px]`
+                        : isDesktopWideCards
+                          ? `text-[15px] ${d("text-[17px]", "lg:text-[17px]")}`
+                          : isMobileShowcase
+                            ? `text-[13.5px] ${d("text-[15px]", "lg:text-[15px]")}`
+                            : "text-[15px]"
                   }`}
                 >
                   {link.title}
@@ -888,7 +1042,11 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 {link.url && (
                   <span
                     className={`truncate text-[11.5px] leading-snug opacity-65 ${
-                      isMobileCompact || isMobileCards || isMobilePills || (isMobileShowcase && !isSpotlight)
+                      isMobileCompact ||
+                      isMobileCards ||
+                      isIconStripTile ||
+                      isMobilePills ||
+                      (isMobileShowcase && !isSpotlightMobile)
                         ? `${desktopBlockVis}`
                         : ""
                     }`}
@@ -898,7 +1056,18 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 )}
               </span>
 
-              {/* Trailing Arrow */}
+              {/* Trailing CTA / Arrow */}
+              {isSpotlightDesktop && (
+                <span
+                  className={`${desktopOnlyVis} shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold`}
+                  style={{
+                    background: isLightHex(accent) ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.22)",
+                  }}
+                >
+                  Featured <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              )}
+
               {isMobilePills ? (
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${d(
@@ -909,21 +1078,23 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 >
                   <ArrowUpRight className="h-4 w-4 opacity-70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
-              ) : isSpotlight ? (
+              ) : isSpotlightMobile ? (
                 <span
                   className={`${mobileOnlyVis} inline-flex items-center gap-1 text-[11px] font-semibold opacity-90`}
                 >
                   Open link <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
-              ) : (
+              ) : !isSpotlightDesktop ? (
                 <ArrowUpRight
                   className={`h-4 w-4 shrink-0 opacity-50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100 ${
                     isDesktopBento ? mobileOnlyVis : ""
                   } ${
-                    isMobileCards || (isMobileShowcase && !isSpotlight) ? desktopBlockVis : ""
+                    isMobileCards || isIconStripTile || (isMobileShowcase && !isSpotlightMobile)
+                      ? desktopBlockVis
+                      : ""
                   }`}
                 />
-              )}
+              ) : null}
             </a>
           </Wrapper>
         );
@@ -971,7 +1142,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const layerPos = preview ? "absolute" : "fixed";
 
   const sidebarGlassBg =
-    theme.card || (isLightTheme ? "rgba(255,255,255,0.68)" : "rgba(15,23,42,0.52)");
+    theme.card || (isLightTheme ? "rgba(255,255,255,0.72)" : "rgba(15,23,42,0.52)");
 
   const rootDeviceClass = isPreviewDesktop
     ? "pv-force-desktop"
@@ -981,7 +1152,41 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
 
   const wideContainerCls = isDesktopCentered
     ? ""
-    : d("max-w-5xl xl:max-w-6xl px-10", "lg:max-w-5xl xl:max-w-6xl lg:px-10");
+    : isDesktopWideCards
+      ? d("max-w-3xl px-8", "lg:max-w-3xl lg:px-8")
+      : d("max-w-5xl xl:max-w-6xl px-10", "lg:max-w-5xl xl:max-w-6xl lg:px-10");
+
+  const splitGridCls = isDesktopRightSplit
+    ? d(
+        "grid grid-cols-[1fr_330px] items-start gap-10",
+        "lg:grid lg:grid-cols-[1fr_330px] xl:grid-cols-[1fr_360px] lg:items-start lg:gap-12"
+      )
+    : d(
+        "grid grid-cols-[330px_1fr] items-start gap-10",
+        "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-12"
+      );
+
+  const framedWrapperCls =
+    layout === "card" || isDesktopFloatingSplit || isMobileFloatingCard
+      ? `${
+          isMobileFloatingCard && !isPreviewDesktop
+            ? "rounded-[28px] border px-5 pb-6 pt-8 shadow-2xl"
+            : layout === "card"
+              ? "rounded-[28px] px-5 pb-6 pt-8 sm:px-7"
+              : ""
+        } ${
+          isDesktopFloatingSplit
+            ? d(
+                "rounded-[32px] border p-10 shadow-2xl",
+                "lg:rounded-[32px] lg:border lg:p-10 lg:shadow-2xl"
+              )
+            : ""
+        }`
+      : "";
+
+  const useSurfaceFrame =
+    layout === "card" ||
+    (isPreviewDesktop ? isDesktopFloatingSplit : isMobileFloatingCard || isDesktopFloatingSplit);
 
   return (
     <div
@@ -1075,7 +1280,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
       ) : (
         <div
           className={
-            layout === "card"
+            layout === "card" || isDesktopFloatingSplit || isMobileFloatingCard
               ? `relative my-auto w-full max-w-[460px] px-4 py-8 sm:py-12 ${wideContainerCls}`
               : layout === "cover"
                 ? `relative w-full max-w-[460px] px-5 pb-10 ${wideContainerCls} ${
@@ -1099,37 +1304,38 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
             />
           )}
 
-          {layout === "card" ? (
+          {useSurfaceFrame ? (
             <div
-              className={`px-5 pb-6 pt-8 sm:px-7 ${
-                isDesktopSplit
-                  ? d(
-                      "grid grid-cols-[330px_1fr] items-start gap-10 p-10",
-                      "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-10 lg:p-10"
-                    )
-                  : isDesktopBento || isDesktopMagazine
+              className={`${framedWrapperCls} ${
+                isDesktopTwoColSplit
+                  ? splitGridCls
+                  : isDesktopBento || isDesktopMagazine || isDesktopTopBar || isDesktopThreeCol || isDesktopSpotlight
                     ? d("p-10", "lg:p-10")
                     : ""
               }`}
               style={{
-                background: theme.card,
-                border: theme.cardBorder,
+                background: theme.card || surfaceCardBg,
+                border: theme.cardBorder || `1px solid ${surfaceBorderColor}`,
                 borderRadius: "28px",
                 backdropFilter: "blur(22px)",
                 WebkitBackdropFilter: "blur(22px)",
                 boxShadow: "0 30px 60px -30px rgba(0,0,0,0.45)",
               }}
             >
-              {isDesktopSplit ? (
+              {isDesktopTwoColSplit ? (
                 <>
                   <div
-                    className={`${d("border-r pr-10", "lg:sticky lg:top-8 lg:border-r lg:pr-10")}`}
+                    className={`${
+                      isDesktopRightSplit
+                        ? d("order-2 border-l pl-10", "lg:order-2 lg:sticky lg:top-8 lg:border-l lg:pl-10")
+                        : d("border-r pr-10", "lg:sticky lg:top-8 lg:border-r lg:pr-10")
+                    }`}
                     style={{ borderColor: surfaceBorderColor }}
                   >
                     {header}
                     {renderFooter(desktopOnlyVis)}
                   </div>
-                  <div>
+                  <div className={isDesktopRightSplit ? d("order-1", "lg:order-1") : ""}>
                     {linkList}
                     {renderFooter(mobileOnlyVis)}
                   </div>
@@ -1142,18 +1348,21 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 </>
               )}
             </div>
-          ) : isDesktopSplit ? (
-            <div
-              className={d(
-                "grid grid-cols-[330px_1fr] items-start gap-12",
-                "lg:grid lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr] lg:items-start lg:gap-12"
-              )}
-            >
-              <div className={!preview ? "lg:sticky lg:top-10" : ""}>
+          ) : isDesktopTwoColSplit ? (
+            <div className={splitGridCls}>
+              <div
+                className={`${!preview ? "lg:sticky lg:top-10" : ""} ${
+                  isDesktopRightSplit ? d("order-2", "lg:order-2") : ""
+                }`}
+              >
                 {header}
                 {renderFooter(desktopOnlyVis)}
               </div>
-              <div className={layout === "cover" ? d("pt-8", "lg:pt-8") : ""}>
+              <div
+                className={`${layout === "cover" ? d("pt-8", "lg:pt-8") : ""} ${
+                  isDesktopRightSplit ? d("order-1", "lg:order-1") : ""
+                }`}
+              >
                 {linkList}
                 {renderFooter(mobileOnlyVis)}
               </div>

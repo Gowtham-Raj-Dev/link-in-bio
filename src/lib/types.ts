@@ -49,8 +49,24 @@ export interface ProfileData {
     | "pills"
     | "split-avatar"
     | "list-minimal"
-    | "showcase"; // Separate mobile layout design
-  desktopLayout?: "split" | "bento" | "sidebar" | "magazine" | "centered"; // Separate desktop layout design
+    | "showcase"
+    | "floating-card"
+    | "zig-zag"
+    | "icon-strip"
+    | "bold-brutal"; // Separate mobile layout design (12 options)
+  desktopLayout?:
+    | "split"
+    | "bento"
+    | "sidebar"
+    | "magazine"
+    | "centered"
+    | "floating-split"
+    | "top-bar"
+    | "three-col"
+    | "spotlight-desktop"
+    | "minimal-dir"
+    | "right-split"
+    | "wide-cards"; // Separate desktop layout design (12 options)
   cardColumns?: 1 | 2; // Desktop link grid columns
   accentColor?: string; // Optional custom button/accent tint
   customTheme?: CustomThemeConfig; // User-designed custom theme

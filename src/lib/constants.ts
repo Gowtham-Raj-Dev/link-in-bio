@@ -88,9 +88,14 @@ export const CODELOVE_NETWORK = [
     description: "Free online file, image & developer converters",
   },
   {
-    label: "Webly",
+    label: "Webly – Website Tools",
     href: "https://webly.codelove.in",
-    description: "Website analytics, deep SEO audit & automated problem fixes",
+    description: "Free website tools: analytics, SEO audit & site checks",
+  },
+  {
+    label: "Minisites – Small Website",
+    href: "https://minisites.codelove.in",
+    description: "Free small website builder — your own site at minisites.codelove.in/yourname",
   },
 ];
 

@@ -97,6 +97,11 @@ export const CODELOVE_NETWORK = [
     href: "https://minisites.codelove.in",
     description: "Free small website builder — your own site at minisites.codelove.in/yourname",
   },
+  {
+    label: "Noise Remover",
+    href: "https://noiseremover.codelove.in",
+    description: "Free AI noise remover & audio tools: clean voice, cut, join, convert",
+  },
 ];
 
 /** Guides on codelove.in that go deeper on link in bio pages. */

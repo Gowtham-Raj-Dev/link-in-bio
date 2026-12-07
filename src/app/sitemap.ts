@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     entry("", SITE_UPDATED, 1.0),
     ...LANDING_PAGES.map((page) => entry(`/${page.slug}`, SITE_UPDATED, 0.9)),
+    entry("/templates", "2026-12-07", 0.9),
     entry("/blog", newestPost, 0.8),
     ...BLOG_POSTS.map((post) => entry(`/blog/${post.slug}`, post.date, 0.7)),
     entry("/about", SITE_UPDATED, 0.5),

@@ -476,3 +476,27 @@ html {
   background: var(--d-icon-bg);
   border-radius: var(--d-icon-radius);
 }
+
+/* "Card" themes: on phones the page itself is the card, so the floating panel
+   is drawn only on desktop (a box inside the phone screen looked cramped). */
+.pv-card-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .pv-root:not(.pv-force-mobile) .pv-card-panel {
+    background: var(--panel-bg);
+    border: var(--panel-border);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+}
+.pv-root.pv-force-desktop .pv-card-panel {
+  background: var(--panel-bg);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}

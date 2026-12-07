@@ -21,20 +21,31 @@ interface ProfileViewProps {
   previewDevice?: "mobile" | "desktop";
   /** ID of the scroll container to use as root for IntersectionObserver. Defaults to null (window). */
   scrollRootId?: string;
+  /** Skip the font stylesheet link (galleries load it once for all cards). */
+  skipFontLink?: boolean;
 }
 
 function embedFor(url: string): string | null {
   if (!url) return null;
   try {
     const u = new URL(url.startsWith("http") ? url : `https://${url}`);
-    if (u.hostname.includes("youtube.com") && u.searchParams.get("v")) {
-      return `https://www.youtube.com/embed/${u.searchParams.get("v")}`;
+    // Only real video / track pages become players. A channel, profile or
+    // home page link (youtube.com, spotify.com) stays a normal button; an
+    // embed of those shows an empty box.
+    const ytId = /^[\w-]{11}$/;
+    if (u.hostname.endsWith("youtube.com")) {
+      const v = u.searchParams.get("v");
+      if (v && ytId.test(v)) return `https://www.youtube.com/embed/${v}`;
+      const shorts = u.pathname.match(/^\/(?:shorts|live)\/([\w-]{11})/);
+      if (shorts) return `https://www.youtube.com/embed/${shorts[1]}`;
     }
-    if (u.hostname.includes("youtu.be")) {
-      return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+    if (u.hostname === "youtu.be") {
+      const id = u.pathname.slice(1).split("/")[0];
+      if (ytId.test(id)) return `https://www.youtube.com/embed/${id}`;
     }
-    if (u.hostname.includes("spotify.com")) {
-      return `https://open.spotify.com/embed${u.pathname}`;
+    if (u.hostname === "open.spotify.com") {
+      const m = u.pathname.match(/^\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+      if (m) return `https://open.spotify.com/embed/${m[1]}/${m[2]}`;
     }
   } catch {
     // not a URL
@@ -114,7 +125,7 @@ function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
 }
 
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
-export function ProfileView({ data, preview = false, previewDevice = "mobile" }: ProfileViewProps) {
+export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false }: ProfileViewProps) {
   const baseTheme = getTheme(data.themeId);
   const { profile, links, socials, settings } = data;
   const theme = profile.customTheme?.enabled
@@ -145,7 +156,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   /** Visible ONLY in Mobile Preview or live < lg viewports. */
   const mobileOnlyVis = isPreviewDesktop ? "hidden" : allowDesktop ? "lg:hidden" : "";
   /** Visible ONLY in Desktop Preview or live >= lg viewports. */
-  const desktopOnlyVis = !allowDesktop ? "hidden" : isPreviewDesktop ? "" : "hidden lg:flex";
+  const desktopOnlyVis = !allowDesktop ? "hidden" : isPreviewDesktop ? "flex" : "hidden lg:flex";
   const desktopBlockVis = !allowDesktop ? "hidden" : isPreviewDesktop ? "block" : "hidden lg:block";
 
   const desktopMode = allowDesktop ? profile.desktopLayout || "split" : "centered";
@@ -421,7 +432,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
         <div className="min-w-0 flex-1 text-left">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1
-              className={`font-bold leading-tight tracking-tight ${
+              className={`font-semibold leading-tight tracking-tight ${
                 isDesktopTopBar ? "text-[22px]" : "text-[32px]"
               }`}
               style={{ fontFamily: headingFont }}
@@ -509,7 +520,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           : {}),
       }}
     >
-      {isDesktopMagazine && profile.username && (
+      {isDesktopMagazine && profile.username && layout !== "cover" && (
         <span
           className={`${desktopOnlyVis} mb-3 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]`}
           style={{ background: btnBg, color: btnText, border: btnBorder }}
@@ -536,7 +547,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           )}
           <div className="min-w-0 flex-1">
             <h1
-              className={`text-[20px] font-bold leading-tight tracking-tight ${d(
+              className={`text-[20px] font-semibold leading-tight tracking-tight ${d(
                 isDesktopLeftAligned
                   ? "mt-4 text-[32px]"
                   : isDesktopMagazine
@@ -572,7 +583,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           )}
 
           <h1
-            className={`mt-4 text-[25px] font-bold leading-tight tracking-tight ${
+            className={`mt-4 text-[25px] font-semibold leading-tight tracking-tight ${
               isDesktopLeftAligned
                 ? d("text-[32px]", "lg:text-[32px]")
                 : isDesktopMagazine
@@ -583,8 +594,15 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           >
             {profile.displayName || "Your Name"}
           </h1>
-          {profile.username && !isDesktopMagazine && (
-            <p className="mt-0.5 text-sm font-medium" style={{ color: mutedColor }}>
+          {profile.username && (
+            <p
+              className={`mt-0.5 text-sm font-medium ${
+                // Magazine shows the handle as a badge above the photo on
+                // desktop; phones (and cover themes) keep this line.
+                isDesktopMagazine && layout !== "cover" ? d("hidden", "lg:hidden") : ""
+              }`}
+              style={{ color: mutedColor }}
+            >
               @{profile.username}
             </p>
           )}
@@ -692,7 +710,9 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
         ? "28px"
         : radius
       : shape === "pill"
-        ? "9999px"
+        ? isDesktopBento
+          ? "28px" // tall bento tiles can't be capsules
+          : "9999px"
         : isDesktopBento
           ? "22px"
           : radius;
@@ -1065,7 +1085,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                 }`}
               >
                 <span
-                  className={`truncate font-semibold leading-snug ${
+                  className={`truncate font-medium leading-snug ${
                     isMobileCompact || isIconStripTile
                       ? `text-[12.5px] ${d("text-[15px]", "lg:text-[15px]")}`
                       : isSpotlightMobile || isSpotlightDesktop
@@ -1091,7 +1111,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                         : ""
                     }`}
                   >
-                    {link.url.replace(/^https?:\/\/(www\.)?/, "")}
+                    {link.url.replace(/^(https?:\/\/(www\.)?|mailto:|tel:)/, "")}
                   </span>
                 )}
               </span>
@@ -1212,7 +1232,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
           isMobileFloatingCard && !isPreviewDesktop
             ? "rounded-[28px] border px-5 pb-6 pt-8 shadow-2xl"
             : layout === "card"
-              ? "rounded-[28px] px-5 pb-6 pt-8 sm:px-7"
+              ? `rounded-[28px] px-1 pb-6 pt-6 ${d("px-8 pt-9 pb-8", "lg:px-8 lg:pt-9 lg:pb-8")}`
               : ""
         } ${
           isDesktopFloatingSplit
@@ -1227,6 +1247,12 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
   const useSurfaceFrame =
     layout === "card" ||
     (isPreviewDesktop ? isDesktopFloatingSplit : isMobileFloatingCard || isDesktopFloatingSplit);
+  // Only the "Glass Shell" mobile layout keeps a panel on phones; otherwise
+  // the panel is desktop-only (see .pv-card-panel in globals.css).
+  const panelOnMobile = isMobileFloatingCard && !isPreviewDesktop;
+  const panelBg = theme.card || surfaceCardBg;
+  const panelBorder = theme.cardBorder || `1px solid ${surfaceBorderColor}`;
+  const panelShadow = "0 30px 60px -30px rgba(0,0,0,0.45)";
 
   return (
     <div
@@ -1235,7 +1261,7 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
       }`}
       style={{ color: textColor, fontFamily: bodyFont }}
     >
-      <link rel="stylesheet" href={PROFILE_FONTS_URL} />
+      {!skipFontLink && <link rel="stylesheet" href={PROFILE_FONTS_URL} />}
 
       <div className={`${layerPos} pointer-events-none inset-0 -z-10`} style={bgStyle} />
       {!hasCustomBg && theme.pattern && (
@@ -1352,15 +1378,24 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile" }:
                   : isDesktopBento || isDesktopMagazine || isDesktopTopBar || isDesktopThreeCol || isDesktopSpotlight
                     ? d("p-10", "lg:p-10")
                     : ""
-              }`}
-              style={{
-                background: theme.card || surfaceCardBg,
-                border: theme.cardBorder || `1px solid ${surfaceBorderColor}`,
-                borderRadius: "28px",
-                backdropFilter: "blur(22px)",
-                WebkitBackdropFilter: "blur(22px)",
-                boxShadow: "0 30px 60px -30px rgba(0,0,0,0.45)",
-              }}
+              } ${panelOnMobile ? "" : "pv-card-panel"}`}
+              style={
+                panelOnMobile
+                  ? {
+                      background: panelBg,
+                      border: panelBorder,
+                      borderRadius: "28px",
+                      backdropFilter: "blur(22px)",
+                      WebkitBackdropFilter: "blur(22px)",
+                      boxShadow: panelShadow,
+                    }
+                  : ({
+                      "--panel-bg": panelBg,
+                      "--panel-border": panelBorder,
+                      "--panel-shadow": panelShadow,
+                      borderRadius: "28px",
+                    } as React.CSSProperties)
+              }
             >
               {isDesktopTwoColSplit ? (
                 <>

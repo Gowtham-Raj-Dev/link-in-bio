@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Check, Image as ImageIcon, Palette as PaletteIcon, RotateCcw, SlidersHorizontal, Trash2, Upload, Wand2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Image as ImageIcon, LayoutTemplate, Palette as PaletteIcon, RotateCcw, SlidersHorizontal, Trash2, Undo2, Upload, Wand2 } from "lucide-react";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -10,7 +10,9 @@ import { useAppData } from "@/hooks/use-app-data";
 import { PROFILE_FONT_OPTIONS, PROFILE_FONTS_URL, THEMES, getTheme, type Theme } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { MiniProfile, SAMPLE_PROFILES } from "@/components/marketing/mini-profile";
-import type { CustomThemeConfig, ProfileData } from "@/lib/types";
+import type { AppData, CustomThemeConfig, ProfileData } from "@/lib/types";
+import { TemplateGallery } from "@/components/templates/template-gallery";
+import { TEMPLATES, applyTemplate, getTemplate, isTemplateActive, type PageTemplate } from "@/lib/templates";
 
 const SAMPLE = SAMPLE_PROFILES.creator;
 
@@ -498,11 +500,43 @@ function ColorField({
 export default function ThemesPage() {
   const { data, ready, update } = useAppData();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<"colors" | "create" | "images" | "my_images" | "advanced">("colors");
+  const [activeTab, setActiveTab] = useState<"templates" | "colors" | "create" | "images" | "my_images" | "advanced">("templates");
+  const [addStarterLinks, setAddStarterLinks] = useState(true);
+  const [undoState, setUndoState] = useState<{ name: string; before: AppData } | null>(null);
+  const templateParamHandled = useRef(false);
   const [themeFilter, setThemeFilter] = useState<(typeof THEME_FILTERS)[number]>("All");
   const toastTimer = useRef<number | null>(null);
 
+  const applyTemplateToPage = (tpl: PageTemplate, opts: { addStarterLinks: boolean }) => {
+    if (!data) return;
+    const before = data;
+    const fillLinks = opts.addStarterLinks && data.links.length === 0;
+    update((prev) => applyTemplate(prev, tpl, { addStarterLinks: opts.addStarterLinks }));
+    setUndoState({ name: tpl.name, before });
+    showToast(
+      fillLinks
+        ? `${tpl.name} template applied with ${tpl.sample.links.length} starter links. Edit them in Links.`
+        : `${tpl.name} template applied`
+    );
+  };
+
+  // The public /templates page links here as /dashboard/themes?template=<id>.
+  useEffect(() => {
+    if (!ready || !data || templateParamHandled.current) return;
+    templateParamHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const tpl = getTemplate(params.get("template"));
+    if (!tpl) return;
+    applyTemplateToPage(tpl, { addStarterLinks: true });
+    params.delete("template");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, data]);
+
   if (!ready || !data) return <div className="h-96 rounded-2xl skeleton" />;
+
+  const activeTemplateId = TEMPLATES.find((t) => isTemplateActive(data, t))?.id;
 
   const currentTheme = getTheme(data.themeId);
   const customDraft: CustomThemeConfig = data.profile.customTheme ?? {
@@ -667,12 +701,18 @@ export default function ThemesPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Appearance</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Pick one of {THEMES.length} templates or fine-tune desktop layout, fonts, buttons and effects.
+              Start from one of {TEMPLATES.length} ready-made templates, pick from {THEMES.length} color themes, or fine-tune layout, fonts, buttons and effects.
             </p>
           </div>
           
           <div className="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
-            <button 
+            <button
+              onClick={() => setActiveTab("templates")}
+              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "templates" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
+            >
+              <LayoutTemplate className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Templates</span>
+            </button>
+            <button
               onClick={() => setActiveTab("colors")}
               className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "colors" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
             >
@@ -698,7 +738,7 @@ export default function ThemesPage() {
             </button>
             <button 
               onClick={() => setActiveTab("advanced")}
-              className={cn("col-span-2 flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:col-span-1 sm:text-sm", activeTab === "advanced" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
+              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "advanced" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
             >
               <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Advanced</span>
             </button>
@@ -729,7 +769,64 @@ export default function ThemesPage() {
           </div>
         )}
 
-        {activeTab === "create" ? (
+        {activeTab === "templates" ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-4 text-sm">
+              <p className="font-semibold tracking-tight">Ready-made templates</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                A template sets the theme, mobile layout, desktop layout, buttons and background together.
+                Your name, photo, bio and links stay as they are. You can still change anything afterwards
+                in the other tabs.
+              </p>
+              {data.links.length === 0 && (
+                <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 cursor-pointer accent-primary"
+                    checked={addStarterLinks}
+                    onChange={(e) => setAddStarterLinks(e.target.checked)}
+                  />
+                  Your page has no links yet. Add the template&apos;s starter links too (you can edit them later).
+                </label>
+              )}
+              {undoState && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2 text-xs">
+                  <span>
+                    <strong>{undoState.name}</strong> applied.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const before = undoState.before;
+                      update(() => before);
+                      setUndoState(null);
+                      showToast("Template undone. Your previous design is back.");
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 font-medium hover:border-primary/50"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" /> Undo
+                  </button>
+                </div>
+              )}
+            </div>
+            <TemplateGallery
+              activeId={activeTemplateId}
+              columns="sm:grid-cols-2 xl:grid-cols-3"
+              desktopColumns="xl:grid-cols-2"
+              renderAction={(tpl) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="w-full"
+                  variant={activeTemplateId === tpl.id ? "outline" : undefined}
+                  onClick={() => applyTemplateToPage(tpl, { addStarterLinks })}
+                >
+                  {activeTemplateId === tpl.id ? "In use · Apply again" : "Use this template"}
+                </Button>
+              )}
+            />
+          </div>
+        ) : activeTab === "create" ? (
           <div className="space-y-5">
             <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

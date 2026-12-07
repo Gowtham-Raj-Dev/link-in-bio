@@ -102,6 +102,16 @@ export const CODELOVE_NETWORK = [
     href: "https://noiseremover.codelove.in",
     description: "Free AI noise remover & audio tools: clean voice, cut, join, convert",
   },
+  {
+    label: "Audio to Text",
+    href: "https://audiototext.codelove.in",
+    description: "Free audio & video to text with timestamps: Tamil, Tanglish, English",
+  },
+  {
+    label: "Audio Translator",
+    href: "https://audiotranslator.codelove.in",
+    description: "Free Tamil audio & video to English text, subtitles and voice",
+  },
 ];
 
 /** Guides on codelove.in that go deeper on link in bio pages. */

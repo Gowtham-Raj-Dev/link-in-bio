@@ -6,7 +6,8 @@ import { Loader2, UserX } from "lucide-react";
 import { ProfileView } from "@/components/profile/profile-view";
 import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
-import { collection, getDocs, query, where, doc, setDoc, increment } from "firebase/firestore";
+import { collection, getDocs, query, where, increment } from "firebase/firestore";
+import { bumpAnalytics } from "@/lib/daily-stats";
 import { emptyData, loadPublicProfile } from "@/lib/storage";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import type { AppData } from "@/lib/types";
@@ -106,8 +107,9 @@ export function PublicProfileClient({ username }: { username: string }) {
       try {
         const db = getFirebaseDb();
         if (db && data.profile.username && decoded !== DEMO_USERNAME) {
-          const viewsRef = doc(db, "analytics", data.profile.username);
-          setDoc(viewsRef, { views: increment(1) }, { merge: true }).catch(console.error);
+          bumpAnalytics(db, data.profile.username, { views: increment(1) }, "dailyViews").catch(
+            console.error
+          );
         }
       } catch (e) {
         console.error("Failed to increment views", e);

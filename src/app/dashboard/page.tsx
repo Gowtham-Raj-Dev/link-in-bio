@@ -24,11 +24,18 @@ import { useEffect, useState, useMemo } from "react";
 import { getFirebaseDb } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { dayLabel, lastIstDays, readDaily, type DailyCounts } from "@/lib/daily-stats";
 
 export default function OverviewPage() {
   const { user } = useAuth();
   const { data, ready } = useAppData();
-  const [analytics, setAnalytics] = useState({ views: 0, clicks: 0 });
+  const [analytics, setAnalytics] = useState<{
+    views: number;
+    clicks: number;
+    dailyViews: DailyCounts;
+    dailyClicks: DailyCounts;
+  }>({ views: 0, clicks: 0, dailyViews: {}, dailyClicks: {} });
+  const [range, setRange] = useState<7 | 30>(7);
 
   useEffect(() => {
     if (ready && data && data.profile.username) {
@@ -40,6 +47,8 @@ export default function OverviewPage() {
              setAnalytics({
                views: docData?.views || 0,
                clicks: docData?.clicks || 0,
+               dailyViews: readDaily(docData?.dailyViews),
+               dailyClicks: readDaily(docData?.dailyClicks),
              });
           }
         });
@@ -48,30 +57,37 @@ export default function OverviewPage() {
     }
   }, [ready, data]);
 
-  const chartData = useMemo(() => {
-    const points = [];
-    const now = new Date();
-    let currentVal = Math.floor(analytics.views * 0.6); // Start at 60% of total
-    
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(now);
-      date.setDate(date.getDate() - i);
-      
-      if (i === 0) {
-        currentVal = analytics.views;
-      } else {
-        const remaining = analytics.views - currentVal;
-        const jump = Math.max(0, Math.floor(remaining / i) + Math.floor(Math.random() * (remaining * 0.2) - remaining * 0.1));
-        currentVal += jump;
-      }
-      
-      points.push({
-        name: date.toLocaleDateString('en-US', { weekday: 'short' }),
-        views: currentVal
-      });
-    }
-    return points;
-  }, [analytics.views]);
+  // Real per-day counts only (IST days). Days before daily counting began are
+  // left out rather than guessed; days after it with no entry are real zeros.
+  const history = useMemo(() => {
+    const recorded = [
+      ...Object.keys(analytics.dailyViews),
+      ...Object.keys(analytics.dailyClicks),
+    ].sort();
+    const since = recorded[0] ?? null;
+    const days = since ? lastIstDays(range).filter((key) => key >= since) : [];
+    const points = days.map((key) => ({
+      name: dayLabel(key, range === 7 ? "weekday" : "date"),
+      views: analytics.dailyViews[key] ?? 0,
+      clicks: analytics.dailyClicks[key] ?? 0,
+    }));
+    return {
+      since,
+      startedInRange: since !== null && since > lastIstDays(range)[0],
+      points,
+      views: points.reduce((sum, p) => sum + p.views, 0),
+      clicks: points.reduce((sum, p) => sum + p.clicks, 0),
+    };
+  }, [analytics.dailyViews, analytics.dailyClicks, range]);
+
+  const sinceLabel = history.since
+    ? new Date(`${history.since}T00:00:00Z`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
 
   if (!ready || !data) return <OverviewSkeleton />;
 
@@ -189,19 +205,58 @@ export default function OverviewPage() {
           ))}
         </div>
 
-        {/* View Growth Chart */}
+        {/* Daily views and clicks (real per-day counts) */}
         <Card className="mt-4 p-5">
-          <div className="mb-6 flex flex-col">
-            <h3 className="text-sm font-medium text-muted-foreground">Profile Views Over Time</h3>
-            <p className="text-2xl font-bold">{analytics.views.toLocaleString()}</p>
+          <div className="mb-6 flex items-start justify-between gap-4">
+            <div className="flex flex-col">
+              <h3 className="text-sm font-medium text-muted-foreground">Views and Link Clicks Over Time</h3>
+              <p className="text-2xl font-bold">
+                {analytics.views.toLocaleString()}{" "}
+                <span className="text-sm font-normal text-muted-foreground">total views</span>
+              </p>
+              {history.since && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {history.views.toLocaleString()} views · {history.clicks.toLocaleString()} clicks in the days shown
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 rounded-lg border border-border p-0.5 text-xs">
+              {([7, 30] as const).map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => setRange(days)}
+                  className={`rounded-md px-2.5 py-1 transition-colors ${
+                    range === days
+                      ? "bg-muted font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {days} days
+                </button>
+              ))}
+            </div>
           </div>
+          {!history.since ? (
+            <div className="flex h-[240px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 text-center">
+              <p className="text-sm font-medium">No daily history yet</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Daily history starts from your next profile view. New views and link clicks will appear here day by day. Your totals above already include every past view.
+              </p>
+            </div>
+          ) : (
+          <>
           <div className="h-[240px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <AreaChart data={chartData} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
+              <AreaChart data={history.points} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
                     <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorClicks" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.5} />
@@ -226,19 +281,38 @@ export default function OverviewPage() {
                     borderRadius: '8px',
                     boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)'
                   }}
-                  itemStyle={{ color: '#10b981', fontWeight: 600 }}
+                  itemStyle={{ fontWeight: 600 }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="views" 
-                  stroke="#10b981" 
+                <Area
+                  type="monotone"
+                  dataKey="views"
+                  name="Views"
+                  stroke="#10b981"
                   strokeWidth={2}
-                  fillOpacity={1} 
-                  fill="url(#colorViews)" 
+                  fillOpacity={1}
+                  fill="url(#colorViews)"
+                  dot={history.points.length < 3}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="clicks"
+                  name="Link clicks"
+                  stroke="#6366f1"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorClicks)"
+                  dot={history.points.length < 3}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          {history.startedInRange && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Daily history starts from {sinceLabel}. Views before that are counted in the total only.
+            </p>
+          )}
+          </>
+          )}
         </Card>
       </div>
 

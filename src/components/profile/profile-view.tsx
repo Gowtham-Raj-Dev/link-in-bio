@@ -9,7 +9,8 @@ import { getTheme, PROFILE_FONTS_URL, SHAPE_RADIUS, type Theme } from "@/lib/the
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
 import { getFirebaseDb } from "@/lib/firebase";
-import { doc, setDoc, increment } from "firebase/firestore";
+import { increment } from "firebase/firestore";
+import { bumpAnalytics } from "@/lib/daily-stats";
 import { BackgroundEffects } from "./background-effects";
 import type { AppData, CustomThemeConfig, SocialPlatform } from "@/lib/types";
 
@@ -279,11 +280,11 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile", s
     try {
       const db = getFirebaseDb();
       if (db) {
-        const viewsRef = doc(db, "analytics", profile.username);
-        setDoc(
-          viewsRef,
+        bumpAnalytics(
+          db,
+          profile.username,
           { clicks: increment(1), linkClicks: { [id]: increment(1) } },
-          { merge: true }
+          "dailyClicks"
         ).catch(console.error);
       }
     } catch {

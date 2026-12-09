@@ -24,6 +24,9 @@ import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/hooks/use-app-data";
 import { Modal } from "@/components/ui/modal";
 import { ProfileView } from "@/components/profile/profile-view";
+import { AdRow } from "@/components/ads/AdRow";
+import { DashboardSideAds } from "@/components/ads/DashboardAds";
+import { SocialBarAd } from "@/components/ads/SocialBarAd";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -169,8 +172,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 mt-16 p-5 sm:p-8">{children}</main>
+        <div className="mt-16 flex flex-1">
+          <main className="min-w-0 flex-1 p-5 sm:p-8">
+            {children}
+            <div className="mt-10 border-t border-border pt-6">
+              <AdRow kind="strip" mobileCount={3} />
+            </div>
+          </main>
+          <DashboardSideAds />
+        </div>
       </div>
+      <SocialBarAd />
 
       {/* Mobile Live Preview Modal */}
       <Modal 

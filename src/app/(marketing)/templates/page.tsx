@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/section";
 import { PageHero } from "@/components/marketing/prose";
 import { PublicTemplateGallery } from "@/components/templates/public-template-gallery";
+import { AdRow } from "@/components/ads/AdRow";
 import { BRAND } from "@/lib/constants";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { TEMPLATES } from "@/lib/templates";
@@ -65,7 +66,11 @@ export default function TemplatesPage() {
         <PublicTemplateGallery />
       </Container>
 
-      <Container className="pb-20">
+      <div className="pb-10">
+        <AdRow kind="strip" />
+      </div>
+
+      <Container className="pb-16">
         <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-2">
           <section>
             <h2 className="text-xl font-bold tracking-tight sm:text-2xl">How to use a template</h2>
@@ -119,6 +124,10 @@ export default function TemplatesPage() {
           </section>
         </div>
       </Container>
+
+      <div className="pb-12">
+        <AdRow kind="boxes" max={4} />
+      </div>
     </>
   );
 }

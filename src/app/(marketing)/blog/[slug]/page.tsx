@@ -5,6 +5,7 @@ import { ArrowLeft, Clock } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Badge } from "@/components/ui/badge";
 import { Prose } from "@/components/marketing/prose";
+import { AdRow } from "@/components/ads/AdRow";
 import { BLOG_POSTS, formatDate, getPost } from "@/lib/blog";
 import { BRAND } from "@/lib/constants";
 import { fitTitle, OG_IMAGE } from "@/lib/seo";
@@ -202,6 +203,9 @@ export default async function BlogPostPage({
               </Link>
             ))}
           </div>
+        </div>
+        <div className="mt-12">
+          <AdRow kind="strip" />
         </div>
       </Container>
 

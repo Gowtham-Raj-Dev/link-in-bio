@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHero } from "@/components/marketing/prose";
+import { AdRow } from "@/components/ads/AdRow";
 import { BLOG_POSTS, formatDate } from "@/lib/blog";
 import { pageMetadata } from "@/lib/seo";
 
@@ -52,6 +53,9 @@ export default function BlogPage() {
               </Card>
             </Link>
           ))}
+        </div>
+        <div className="mt-12">
+          <AdRow kind="strip" />
         </div>
       </Container>
     </>

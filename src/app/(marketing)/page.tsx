@@ -10,6 +10,7 @@ import { Faq } from "@/components/landing/faq";
 import { Cta } from "@/components/landing/cta";
 import { Guides } from "@/components/landing/guides";
 import { UseCases } from "@/components/landing/use-cases";
+import { AdRow } from "@/components/ads/AdRow";
 import { HOME_JSON_LD } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -20,15 +21,21 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <AdRow kind="strip" />
       <Platforms />
       <Audience />
+      <AdRow kind="boxes" max={4} />
       <Features />
       <ThemesShowcase />
+      <AdRow kind="strip" />
       <AnalyticsSection />
       <HowItWorks />
+      <AdRow kind="boxes" max={4} />
       <UseCases />
       <Faq />
+      <AdRow kind="strip" />
       <Guides />
+      <AdRow kind="boxes" max={4} />
       <Cta />
       {/* Structured data: the product and the FAQ shown above. */}
       <script

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/section";
 import CommunityBoard from "@/components/CommunityBoard";
+import { AdRow } from "@/components/ads/AdRow";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,6 +24,9 @@ export default function CommunityPage() {
         accent="#6366f1"
         accentInk="#ffffff"
       />
+      <div className="mt-10">
+        <AdRow kind="strip" />
+      </div>
     </Container>
   );
 }

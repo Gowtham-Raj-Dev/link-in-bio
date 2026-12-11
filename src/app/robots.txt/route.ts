@@ -3,9 +3,9 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 // A route handler instead of app/robots.ts so the file can carry comments.
-// /u/ and /login stay crawlable on purpose: they carry a noindex tag,
-// which crawlers can only see if they are allowed to fetch the page.
-const DISALLOW = ["/dashboard/"];
+// Every route stays crawlable: /dashboard/, /u/, and /login carry a noindex tag,
+// which crawlers can only see if robots.txt allows them to fetch the page.
+const DISALLOW: string[] = [];
 
 // Search and AI crawlers that are explicitly welcome, with the same rules.
 const WELCOME_BOTS = [
@@ -31,9 +31,9 @@ function group(userAgent: string) {
 
 export function GET() {
   const body = [
-    "# LinkinBio by CodeLove is updated often. Every public page is open to",
-    "# crawl, including by search engines and AI assistants. Only the private",
-    "# dashboard is off limits.",
+    "# LinkinBio by CodeLove is updated often. All pages are open to crawl,",
+    "# including by search engines and AI assistants. Private/auth routes use",
+    "# noindex meta tags instead of Disallow so Search Console reports stay clean.",
     "",
     group("*"),
     "",

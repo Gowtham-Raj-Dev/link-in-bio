@@ -8,9 +8,9 @@ export const BRAND = {
   founderUrl: "https://gowtham.codelove.in",
   url: "https://linkinbio.codelove.in",
   /** Browser title and search result headline for the home page. */
-  seoTitle: "Free Link in Bio Maker, Linktree Alternative | CodeLove",
+  seoTitle: "Free Link in Bio for Indian Creators — No Watermark | CodeLove",
   description:
-    "Free link in bio and bio link maker by CodeLove, a free Linktree alternative. Add Instagram, YouTube and WhatsApp links, themes and click analytics.",
+    "Free link in bio maker for Indian creators & Instagram — no watermark, custom themes, WhatsApp/UPI/YouTube links, and real-time click analytics.",
 };
 
 export const CONTACT_EMAIL = "support@codelove.in";

@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
@@ -42,13 +43,22 @@ function usePathOnClient(): string | null {
  */
 export default function NotFound() {
   const path = usePathOnClient();
+  const router = useRouter();
+  const isReal404 = !!path && !path.startsWith("/u/");
+  const [left, setLeft] = useState(3);
 
   // A real 404 reached by in-app navigation after a profile visit.
   useEffect(() => {
-    if (path && !path.startsWith("/u/")) {
+    if (isReal404) {
       document.documentElement.classList.remove("route-profile");
+      const tick = window.setInterval(() => setLeft((p) => (p <= 1 ? 0 : p - 1)), 1000);
+      const timer = window.setTimeout(() => router.replace("/"), 3000);
+      return () => {
+        window.clearInterval(tick);
+        window.clearTimeout(timer);
+      };
     }
-  }, [path]);
+  }, [isReal404, router]);
 
   if (path?.startsWith("/u/")) {
     const username = path.split("/u/")[1]?.split("/")[0];
@@ -69,7 +79,10 @@ export default function NotFound() {
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
             The link you followed may be broken, or the page may have moved.
           </p>
-          <Link href="/" className="mt-8 inline-block">
+          <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+            Redirecting to homepage in {left}s…
+          </p>
+          <Link href="/" className="mt-6 inline-block">
             <Button size="lg">Back to home</Button>
           </Link>
         </div>

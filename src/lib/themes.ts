@@ -61,28 +61,6 @@ const DMSANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
 export const THEMES: Theme[] = [
   {
-    id: "midnight",
-    name: "Midnight",
-    description: "Frosted card floating on a deep indigo glow.",
-    tag: "Dark",
-    layout: "card",
-    background:
-      "radial-gradient(80% 60% at 15% 0%, #4338ca 0%, transparent 60%), radial-gradient(70% 55% at 100% 100%, #7c3aed 0%, transparent 60%), #141a38",
-    card: "rgba(24,32,60,0.5)",
-    cardBorder: "1px solid rgba(255,255,255,0.10)",
-    text: "#f8fafc",
-    muted: "#a5b4fc",
-    buttonBg: "rgba(255,255,255,0.07)",
-    buttonText: "#f8fafc",
-    buttonBorder: "1px solid rgba(255,255,255,0.12)",
-    iconBg: "rgba(129,140,248,0.22)",
-    shape: "rounded",
-    glass: true,
-    accent: "#818cf8",
-    avatarRing: "0 0 0 3px rgba(129,140,248,0.55)",
-    font: SANS,
-  },
-  {
     id: "ocean",
     name: "Ocean",
     description: "Bright blue banner over a clean, airy page.",
@@ -827,7 +805,13 @@ export const THEMES: Theme[] = [
   },
 ];
 
-export const DEFAULT_THEME_ID = "midnight";
+export const DEFAULT_THEME_ID = THEMES[0].id;
+
+export function pickRandomThemeId(excludeId?: string): string {
+  const pool = excludeId ? THEMES.filter((t) => t.id !== excludeId) : THEMES;
+  const list = pool.length ? pool : THEMES;
+  return list[Math.floor(Math.random() * list.length)].id;
+}
 
 export function getTheme(id: string | undefined): Theme {
   return THEMES.find((t) => t.id === id) ?? THEMES[0];

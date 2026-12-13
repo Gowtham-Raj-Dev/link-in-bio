@@ -99,6 +99,7 @@ export interface UserSettings {
   showPrivacyBadge: boolean;
   showSocialIcons: boolean;
   openLinksInNewTab: boolean;
+  showCodeLoveFloater?: boolean;
   seoTitle?: string;
   seoDescription?: string;
 }

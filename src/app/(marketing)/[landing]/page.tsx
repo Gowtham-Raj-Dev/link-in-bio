@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const PREVIEW_THEMES = ["midnight", "pop", "ocean"];
+const PREVIEW_THEMES = ["aurora", "pop", "ocean"];
 const PREVIEW_PROFILES = [SAMPLE_PROFILES.creator, SAMPLE_PROFILES.business, SAMPLE_PROFILES.developer];
 
 export default async function LandingPageRoute({ params }: Params) {

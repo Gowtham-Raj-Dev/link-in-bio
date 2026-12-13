@@ -7,10 +7,10 @@ export const dynamic = "force-static";
 // which crawlers can only see if robots.txt allows them to fetch the page.
 const DISALLOW: string[] = [];
 
-// Search and AI crawlers that are explicitly welcome, with the same rules.
 const WELCOME_BOTS = [
   "Googlebot",
   "Bingbot",
+  "Applebot",
   "GPTBot",
   "OAI-SearchBot",
   "ChatGPT-User",
@@ -18,7 +18,14 @@ const WELCOME_BOTS = [
   "Claude-SearchBot",
   "Claude-User",
   "PerplexityBot",
+  "Perplexity-User",
   "Google-Extended",
+  "Applebot-Extended",
+  "meta-externalagent",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "CCBot",
 ];
 
 function group(userAgent: string) {
@@ -31,8 +38,8 @@ function group(userAgent: string) {
 
 export function GET() {
   const body = [
-    "# LinkinBio by CodeLove is updated often. All pages are open to crawl,",
-    "# including by search engines and AI assistants. Private/auth routes use",
+    "# LinkinBio by CodeLove is updated often. All pages are open to crawl;",
+    "# AI assistants can read /llms.txt and /llms-full.txt. Private/auth routes use",
     "# noindex meta tags instead of Disallow so Search Console reports stay clean.",
     "",
     group("*"),

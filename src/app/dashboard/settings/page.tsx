@@ -30,6 +30,11 @@ const TOGGLES: { key: keyof UserSettings; label: string; desc: string }[] = [
     label: "Open links in new tab",
     desc: "Visitors' clicks open in a new browser tab.",
   },
+  {
+    key: "showCodeLoveFloater",
+    label: "Show CodeLove floater",
+    desc: "Display the floating CodeLove network button on your public page.",
+  },
 ];
 
 export default function SettingsPage() {
@@ -42,10 +47,11 @@ export default function SettingsPage() {
 
   const toggle = (key: keyof UserSettings) => {
     const label = TOGGLES.find((t) => t.key === key)?.label ?? "Preference";
-    const nextVal = !data.settings[key];
+    const curVal = key === "showCodeLoveFloater" ? data.settings.showCodeLoveFloater !== false : Boolean(data.settings[key]);
+    const nextVal = !curVal;
     update((prev) => ({
       ...prev,
-      settings: { ...prev.settings, [key]: !prev.settings[key] },
+      settings: { ...prev.settings, [key]: nextVal },
     }));
     showToast(`${label} ${nextVal ? "enabled" : "disabled"}`);
   };
@@ -93,7 +99,7 @@ export default function SettingsPage() {
                 <p className="text-xs text-muted-foreground">{t.desc}</p>
               </div>
               <Switch
-                checked={Boolean(data.settings[t.key])}
+                checked={t.key === "showCodeLoveFloater" ? data.settings.showCodeLoveFloater !== false : Boolean(data.settings[t.key])}
                 onCheckedChange={() => toggle(t.key)}
               />
             </div>

@@ -7,7 +7,7 @@
  * registry lets the public /u/[username] route resolve a profile.
  */
 
-import { DEFAULT_THEME_ID } from "./themes";
+import { pickRandomThemeId } from "./themes";
 import type { AppData, ProfileData } from "./types";
 
 const DATA_PREFIX = "linkinbio:data:";
@@ -36,11 +36,12 @@ export function emptyData(displayName = "", avatar = ""): AppData {
     },
     links: [],
     socials: {},
-    themeId: DEFAULT_THEME_ID,
+    themeId: pickRandomThemeId(),
     settings: {
       showPrivacyBadge: true,
       showSocialIcons: true,
       openLinksInNewTab: true,
+      showCodeLoveFloater: true,
     },
     updatedAt: new Date().toISOString(),
   };

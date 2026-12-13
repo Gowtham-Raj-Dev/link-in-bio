@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Image as ImageIcon, LayoutTemplate, Palette as PaletteIcon, RotateCcw, SlidersHorizontal, Trash2, Undo2, Upload, Wand2 } from "lucide-react";
+import { Check, Image as ImageIcon, LayoutTemplate, Palette as PaletteIcon, RotateCcw, Shuffle, SlidersHorizontal, Trash2, Undo2, Upload, Wand2 } from "lucide-react";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { PreviewFrame } from "@/components/profile/preview-frame";
 import { useAppData } from "@/hooks/use-app-data";
-import { PROFILE_FONT_OPTIONS, PROFILE_FONTS_URL, THEMES, getTheme, type Theme } from "@/lib/themes";
+import { PROFILE_FONT_OPTIONS, PROFILE_FONTS_URL, THEMES, getTheme, pickRandomThemeId, type Theme } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { MiniProfile, SAMPLE_PROFILES } from "@/components/marketing/mini-profile";
 import type { AppData, CustomThemeConfig, ProfileData } from "@/lib/types";
@@ -746,26 +746,37 @@ export default function ThemesPage() {
         </div>
 
         {activeTab === "colors" && (
-          <div className="flex flex-wrap items-center gap-2">
-            {THEME_FILTERS.map((tag) => {
-              const count = tag === "All" ? THEMES.length : THEMES.filter((t) => t.tag === tag).length;
-              const selected = themeFilter === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setThemeFilter(tag)}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  )}
-                >
-                  {tag} ({count})
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {THEME_FILTERS.map((tag) => {
+                const count = tag === "All" ? THEMES.length : THEMES.filter((t) => t.tag === tag).length;
+                const selected = themeFilter === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setThemeFilter(tag)}
+                    className={cn(
+                      "cursor-pointer rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    )}
+                  >
+                    {tag} ({count})
+                  </button>
+                );
+              })}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => selectTheme(pickRandomThemeId(data.themeId))}
+              className="gap-1.5"
+            >
+              <Shuffle className="h-3.5 w-3.5" /> Shuffle theme
+            </Button>
           </div>
         )}
 

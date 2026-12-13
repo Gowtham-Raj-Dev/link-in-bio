@@ -66,7 +66,7 @@ export const TEMPLATES: PageTemplate[] = [
     bestFor: "YouTubers and vloggers",
     description:
       "Glass card on a deep indigo glow with a sticky profile beside your links on desktop. Put your newest video first.",
-    themeId: "midnight",
+    themeId: "cobalt",
     design: {
       mobileLayout: "stack",
       desktopLayout: "split",

@@ -5,6 +5,7 @@ import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { useAuth } from "@/lib/auth-context";
 import { getFirebaseDb } from "@/lib/firebase";
 import { emptyData, getOrCreateData, saveData as saveLocalData } from "@/lib/storage";
+import { pickRandomThemeId, THEMES } from "@/lib/themes";
 import type { AppData } from "@/lib/types";
 
 /** Recursively strip `undefined` properties so Firestore `setDoc` never rejects partial/reset updates. */
@@ -65,9 +66,14 @@ export function useAppData() {
         if (snap.exists()) {
           const fetchedData = snap.data() as Partial<AppData>;
           const base = emptyData();
+          const validTheme =
+            fetchedData.themeId && THEMES.some((t) => t.id === fetchedData.themeId)
+              ? fetchedData.themeId
+              : pickRandomThemeId();
           setData({
             ...base,
             ...fetchedData,
+            themeId: validTheme,
             profile: { ...base.profile, ...fetchedData.profile },
             settings: { ...base.settings, ...fetchedData.settings },
             links: fetchedData.links ?? base.links,

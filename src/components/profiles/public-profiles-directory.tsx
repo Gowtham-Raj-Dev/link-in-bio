@@ -57,6 +57,8 @@ export function PublicProfilesDirectory() {
         .includes(q);
     });
     return list.slice().sort((a, b) => {
+      const pinDiff = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
+      if (pinDiff !== 0) return pinDiff;
       if (sortBy === "recent") return b.updatedAt.localeCompare(a.updatedAt);
       if (sortBy === "links") return b.linksCount - a.linksCount || b.views - a.views;
       return b.views - a.views || b.likes - a.likes || b.linksCount - a.linksCount;

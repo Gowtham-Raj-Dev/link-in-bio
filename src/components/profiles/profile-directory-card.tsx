@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Eye, Heart, Link2, MapPin, MousePointerClick } from "lucide-react";
+import { ArrowUpRight, Eye, Heart, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
 import {
   hasLikedProfile,
   likePublicProfile,
@@ -41,6 +41,12 @@ export function ProfileDirectoryCard({
         className="relative h-20 w-full shrink-0 overflow-hidden"
         style={{ background: profile.coverBackground }}
       >
+        {profile.isPinned && (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-sm">
+            <Pin className="h-2.5 w-2.5" />
+            Pinned
+          </span>
+        )}
         <div className="absolute right-3 top-3 flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
             <Eye className="h-3 w-3" />

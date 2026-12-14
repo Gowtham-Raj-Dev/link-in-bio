@@ -22,10 +22,12 @@ export interface PublicProfileEntry {
   clicks: number;
   likes: number;
   updatedAt: string;
+  isPinned?: boolean;
 }
 
-const CACHE_KEY = "linkinbio:directory:v2";
+const CACHE_KEY = "linkinbio:directory:v3";
 const LIKED_PREFIX = "linkinbio:liked:";
+const PINNED_USERNAMES = new Set(["gowtham", "gowthamraj"]);
 
 function toPublicEntry(
   id: string,
@@ -67,6 +69,7 @@ function toPublicEntry(
     clicks: Math.max(0, Number(clicks) || 0),
     likes: Math.max(0, Number(likes) || 0),
     updatedAt: String(raw.updatedAt || ""),
+    isPinned: PINNED_USERNAMES.has(username),
   };
 }
 
@@ -127,6 +130,7 @@ export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
 
   const list = Array.from(byUsername.values()).sort(
     (a, b) =>
+      Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)) ||
       b.views - a.views ||
       b.likes - a.likes ||
       b.linksCount - a.linksCount ||

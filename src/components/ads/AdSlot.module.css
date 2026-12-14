@@ -89,35 +89,47 @@
   color: var(--foreground);
 }
 
-/* Dashboard right skyscraper rail (desktop >= 1280px, no scrollbar). */
-.dashRail {
-  display: none;
+/* Dashboard compact multi-slot ad grids (no right-rail horizontal clipping). */
+.dashStripWrap {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+  padding: 8px 12px 10px;
 }
 
-@media (min-width: 1280px) {
-  .dashRail {
-    position: sticky;
-    top: 4rem;
-    height: calc(100vh - 4rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 184px;
-    flex: none;
-    padding: 12px 8px;
-    border-left: 1px solid var(--border);
-    background: var(--card);
-    overflow: hidden;
-  }
-  .dashRailList {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-  }
+.dashStripHead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.dashStripGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dashBottomWrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashMiniGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.dashMiniCell {
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
 }

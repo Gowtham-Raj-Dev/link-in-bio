@@ -100,6 +100,7 @@ export interface UserSettings {
   showSocialIcons: boolean;
   openLinksInNewTab: boolean;
   showCodeLoveFloater?: boolean;
+  themeChosen?: boolean;
   seoTitle?: string;
   seoDescription?: string;
 }

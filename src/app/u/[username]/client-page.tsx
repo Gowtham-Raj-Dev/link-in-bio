@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, increment } from "firebase/firestore";
 import { bumpAnalytics } from "@/lib/daily-stats";
-import { fetchProfileAnalytics } from "@/lib/public-profiles";
+import { fetchProfileAnalytics, hasLikedProfile, likePublicProfile } from "@/lib/public-profiles";
 import { emptyData, loadPublicProfile } from "@/lib/storage";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import type { AppData } from "@/lib/types";
@@ -17,6 +17,8 @@ export function PublicProfileClient({ username }: { username: string }) {
   const [state, setState] = useState<"loading" | "found" | "missing">("loading");
   const [data, setData] = useState<AppData | null>(null);
   const [viewCount, setViewCount] = useState<number | null>(null);
+  const [likeCount, setLikeCount] = useState<number | null>(null);
+  const [liked, setLiked] = useState(() => hasLikedProfile(decodeURIComponent(username)));
   const viewCounted = useRef(false);
 
   const decoded = decodeURIComponent(username).toLowerCase();
@@ -112,6 +114,7 @@ export function PublicProfileClient({ username }: { username: string }) {
           fetchProfileAnalytics(data.profile.username).then((stats) => {
             const current = stats?.views ?? 0;
             setViewCount(current + 1);
+            setLikeCount(stats?.likes ?? 0);
             bumpAnalytics(db, data.profile.username, { views: increment(1) }, "dailyViews").catch(
               console.error
             );
@@ -165,9 +168,22 @@ export function PublicProfileClient({ username }: { username: string }) {
     );
   }
 
+  const handleLike = () => {
+    if (!data?.profile.username || liked) return;
+    setLiked(true);
+    setLikeCount((n) => (n ?? 0) + 1);
+    void likePublicProfile(data.profile.username);
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
-      <ProfileView data={data} viewCount={viewCount} />
+      <ProfileView
+        data={data}
+        viewCount={viewCount}
+        likeCount={likeCount}
+        liked={liked}
+        onLike={handleLike}
+      />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Eye, Globe, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Eye, Globe, Heart, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { getTheme, PROFILE_FONTS_URL, SHAPE_RADIUS, type Theme } from "@/lib/themes";
@@ -26,6 +26,10 @@ interface ProfileViewProps {
   skipFontLink?: boolean;
   /** Live public view count for /u/[username] pages. */
   viewCount?: number | null;
+  /** Live public like count for /u/[username] pages. */
+  likeCount?: number | null;
+  liked?: boolean;
+  onLike?: () => void;
 }
 
 function embedFor(url: string): string | null {
@@ -128,7 +132,7 @@ function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
 }
 
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
-export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false, viewCount = null }: ProfileViewProps) {
+export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false, viewCount = null, likeCount = null, liked = false, onLike }: ProfileViewProps) {
   const baseTheme = getTheme(data.themeId);
   const { profile, links, socials, settings } = data;
   const theme = profile.customTheme?.enabled
@@ -1171,16 +1175,33 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile", s
         isDesktopLeftAligned ? d("mt-8 items-start text-left", "lg:mt-8 lg:items-start lg:text-left") : ""
       } ${extraClass}`}
     >
-      {typeof viewCount === "number" && (
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
-          style={{ background: btnBg, color: btnText, border: btnBorder }}
-        >
-          <Eye className="h-3 w-3 opacity-80" />
-          <span className="tabular-nums opacity-85">
-            {viewCount.toLocaleString()} {viewCount === 1 ? "profile view" : "profile views"}
-          </span>
-        </span>
+      {(typeof viewCount === "number" || typeof likeCount === "number") && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {typeof viewCount === "number" && (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
+              style={{ background: btnBg, color: btnText, border: btnBorder }}
+            >
+              <Eye className="h-3 w-3 opacity-80" />
+              <span className="tabular-nums opacity-85">
+                {viewCount.toLocaleString()} {viewCount === 1 ? "view" : "views"}
+              </span>
+            </span>
+          )}
+          {typeof likeCount === "number" && (
+            <button
+              type="button"
+              onClick={onLike}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-transform active:scale-95"
+              style={{ background: btnBg, color: btnText, border: btnBorder }}
+            >
+              <Heart className={`h-3 w-3 ${liked ? "fill-rose-500 text-rose-500" : "opacity-85"}`} />
+              <span className="tabular-nums opacity-90">
+                {likeCount.toLocaleString()} {likeCount === 1 ? "like" : "likes"}
+              </span>
+            </button>
+          )}
+        </div>
       )}
       {settings.showPrivacyBadge && (
         <span

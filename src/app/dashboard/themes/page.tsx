@@ -511,7 +511,10 @@ export default function ThemesPage() {
     if (!data) return;
     const before = data;
     const fillLinks = opts.addStarterLinks && data.links.length === 0;
-    update((prev) => applyTemplate(prev, tpl, { addStarterLinks: opts.addStarterLinks }));
+    update((prev) => ({
+      ...applyTemplate(prev, tpl, { addStarterLinks: opts.addStarterLinks }),
+      settings: { ...prev.settings, themeChosen: true },
+    }));
     setUndoState({ name: tpl.name, before });
     showToast(
       fillLinks
@@ -564,6 +567,7 @@ export default function ThemesPage() {
       const base = prev.profile.customTheme ?? themeToCustomConfig(getTheme(prev.themeId));
       return {
         ...prev,
+        settings: { ...prev.settings, themeChosen: true },
         profile: {
           ...prev.profile,
           customBg: "",
@@ -597,6 +601,7 @@ export default function ThemesPage() {
     update((prev) => ({
       ...prev,
       themeId: id,
+      settings: { ...prev.settings, themeChosen: true },
       profile: {
         ...prev.profile,
         customBg: "",
@@ -693,57 +698,150 @@ export default function ThemesPage() {
     showToast("Uploaded image removed");
   };
 
+  const isFirstThemeSetup = data.settings.themeChosen === false && !data.profile.customTheme?.enabled;
+  const starterChoices = THEMES.slice(0, 6);
+
+  const confirmStarterAndEdit = () => {
+    update((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, themeChosen: true },
+    }));
+    setActiveTab("create");
+    showToast(`Editing ${currentTheme.name} in Creator Studio`);
+  };
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_360px]">
+    <div className="mx-auto max-w-6xl space-y-6">
       <link rel="stylesheet" href={PROFILE_FONTS_URL} />
-      <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Appearance</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Start from one of {TEMPLATES.length} ready-made templates, pick from {THEMES.length} color themes, or fine-tune layout, fonts, buttons and effects.
+
+      {/* Full-width Studio Header & Navigation Bar (never crushed beside preview) */}
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight">Appearance Studio</h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: customDraft.enabled ? customDraft.accentColor : currentTheme.accent }}
+                />
+                {customDraft.enabled ? "Custom Studio Theme" : currentTheme.name}
+              </span>
+            </div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Start with a random look or pick from {TEMPLATES.length} templates and {THEMES.length} themes, then customize in Creator Studio.
             </p>
           </div>
-          
-          <div className="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
-            <button
-              onClick={() => setActiveTab("templates")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "templates" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => selectTheme(pickRandomThemeId(data.themeId))}
+              className="gap-1.5"
             >
-              <LayoutTemplate className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Templates</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("colors")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "colors" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
-            >
-              <PaletteIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Themes</span>
-            </button>
-            <button 
+              <Shuffle className="h-3.5 w-3.5" /> Random Theme
+            </Button>
+            <Button
+              type="button"
+              size="sm"
               onClick={() => setActiveTab("create")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "create" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
+              className="gap-1.5"
             >
-              <Wand2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Create</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab("images")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "images" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
-            >
-              <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Images</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab("my_images")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "my_images" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
-            >
-              <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Uploads</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab("advanced")}
-              className={cn("flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all sm:text-sm", activeTab === "advanced" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:bg-background/50")}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="truncate">Advanced</span>
-            </button>
+              <Wand2 className="h-3.5 w-3.5" /> Open Creator Studio
+            </Button>
           </div>
         </div>
+
+        {/* Clean scrollable Studio Tabs */}
+        <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-border bg-muted/60 p-1.5">
+          {[
+            { id: "templates", label: "Templates", icon: LayoutTemplate },
+            { id: "colors", label: "Themes", icon: PaletteIcon },
+            { id: "create", label: "Creator Studio", icon: Wand2 },
+            { id: "images", label: "Backgrounds", icon: ImageIcon },
+            { id: "my_images", label: "My Uploads", icon: Upload },
+            { id: "advanced", label: "Layout & Effects", icon: SlidersHorizontal },
+          ].map((t) => {
+            const TabIcon = t.icon;
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id as typeof activeTab)}
+                className={cn(
+                  "flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm",
+                  active
+                    ? "bg-background text-foreground shadow-sm ring-1 ring-border"
+                    : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
+                )}
+              >
+                <TabIcon className="h-4 w-4 shrink-0" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Step 1 Initial Starter Theme Selector for newly signed-in creators */}
+      {isFirstThemeSetup && (
+        <div className="rounded-2xl border border-primary/30 bg-primary/[0.04] p-5 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                Step 1 · Choose Your Starting Look
+              </p>
+              <h2 className="mt-0.5 text-base font-bold text-foreground">
+                We picked &ldquo;{currentTheme.name}&rdquo; at random — keep it, shuffle, or pick a theme below before editing
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => selectTheme(pickRandomThemeId(data.themeId))}
+                className="gap-1.5"
+              >
+                <Shuffle className="h-3.5 w-3.5" /> Shuffle Again
+              </Button>
+              <Button type="button" size="sm" onClick={confirmStarterAndEdit}>
+                Use &amp; Edit in Studio →
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {starterChoices.map((th) => {
+              const selected = data.themeId === th.id;
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => selectTheme(th.id)}
+                  className={cn(
+                    "flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-all",
+                    selected ? "border-primary ring-2 ring-primary/30" : "border-border bg-card hover:border-primary/40"
+                  )}
+                >
+                  <div className="h-12 w-full" style={{ background: th.cover || th.background }} />
+                  <div className="p-2">
+                    <p className="truncate text-xs font-semibold text-foreground">{th.name}</p>
+                    <p className="text-[10px] text-muted-foreground">{th.tag}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Two-Column Studio Body + Sticky Live Preview */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0 space-y-6">
 
         {activeTab === "colors" && (
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1736,6 +1834,7 @@ export default function ThemesPage() {
       </div>
 
       <PreviewFrame data={data} />
+      </div>
     </div>
   );
 }

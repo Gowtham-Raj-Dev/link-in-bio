@@ -24,8 +24,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/hooks/use-app-data";
 import { Modal } from "@/components/ui/modal";
 import { ProfileView } from "@/components/profile/profile-view";
-import { AdRow } from "@/components/ads/AdRow";
-import { DashboardSideAds } from "@/components/ads/DashboardAds";
+import { DashboardBottomAds, DashboardCompactStrip } from "@/components/ads/DashboardAds";
 import { SocialBarAd } from "@/components/ads/SocialBarAd";
 import { cn } from "@/lib/utils";
 
@@ -141,7 +140,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         {/* Top bar */}
         <header className="fixed left-0 right-0 top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur lg:left-64">
           <div className="flex items-center gap-3">
@@ -172,14 +171,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className="mt-16 flex flex-1">
+        <div className="mt-16 flex min-w-0 flex-1">
           <main className="min-w-0 flex-1 p-5 sm:p-8">
-            {children}
-            <div className="mt-10 border-t border-border pt-6">
-              <AdRow kind="strip" mobileCount={3} />
+            <div className="mx-auto max-w-6xl space-y-6">
+              <DashboardCompactStrip count={3} />
+              {children}
+              <div className="border-t border-border pt-6">
+                <DashboardBottomAds />
+              </div>
             </div>
           </main>
-          <DashboardSideAds />
         </div>
       </div>
       <SocialBarAd />

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Eye, Link2, Search, Users } from "lucide-react";
+import { Eye, Heart, Link2, Search, Users } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
+import { AdRow } from "@/components/ads/AdRow";
 import { ProfileDirectoryCard } from "@/components/profiles/profile-directory-card";
 import {
   fetchPublicProfiles,
@@ -42,6 +43,7 @@ export function PublicProfilesDirectory() {
     return {
       totalProfiles: list.length,
       totalViews: list.reduce((s, p) => s + p.views, 0),
+      totalLikes: list.reduce((s, p) => s + p.likes, 0),
       totalLinks: list.reduce((s, p) => s + p.linksCount, 0),
     };
   }, [profiles]);
@@ -57,21 +59,23 @@ export function PublicProfilesDirectory() {
     return list.slice().sort((a, b) => {
       if (sortBy === "recent") return b.updatedAt.localeCompare(a.updatedAt);
       if (sortBy === "links") return b.linksCount - a.linksCount || b.views - a.views;
-      return b.views - a.views || b.linksCount - a.linksCount;
+      return b.views - a.views || b.likes - a.likes || b.linksCount - a.linksCount;
     });
   }, [profiles, query, sortBy]);
 
   return (
-    <section className="py-12 sm:py-16">
+    <section className="py-10 sm:py-14">
       <Container className="space-y-8">
+        <AdRow kind="strip" mobileCount={3} />
+
         {/* Aggregate Stats Bar */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-5">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Users className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Public Creator Profiles</p>
+              <p className="text-xs font-medium text-muted-foreground">Public Profiles</p>
               <p className="text-2xl font-bold tabular-nums text-foreground">
                 {loading ? "—" : stats.totalProfiles.toLocaleString()}
               </p>
@@ -82,9 +86,20 @@ export function PublicProfilesDirectory() {
               <Eye className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Total Profile Views</p>
+              <p className="text-xs font-medium text-muted-foreground">Total Views</p>
               <p className="text-2xl font-bold tabular-nums text-foreground">
                 {loading ? "—" : stats.totalViews.toLocaleString()}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-500/10 text-rose-500">
+              <Heart className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Profile Likes</p>
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {loading ? "—" : stats.totalLikes.toLocaleString()}
               </p>
             </div>
           </div>
@@ -93,7 +108,7 @@ export function PublicProfilesDirectory() {
               <Link2 className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Total Links Shared</p>
+              <p className="text-xs font-medium text-muted-foreground">Links Shared</p>
               <p className="text-2xl font-bold tabular-nums text-foreground">
                 {loading ? "—" : stats.totalLinks.toLocaleString()}
               </p>
@@ -160,14 +175,32 @@ export function PublicProfilesDirectory() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((profile) => (
-              <ProfileDirectoryCard
-                key={profile.username}
-                profile={profile}
-                showClicks
-              />
-            ))}
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filtered.slice(0, 8).map((profile) => (
+                <ProfileDirectoryCard
+                  key={profile.username}
+                  profile={profile}
+                  showClicks
+                />
+              ))}
+            </div>
+
+            <AdRow kind="boxes" max={4} mobileCount={4} />
+
+            {filtered.length > 8 && (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filtered.slice(8).map((profile) => (
+                  <ProfileDirectoryCard
+                    key={profile.username}
+                    profile={profile}
+                    showClicks
+                  />
+                ))}
+              </div>
+            )}
+
+            <AdRow kind="strip" mobileCount={3} />
           </div>
         )}
       </Container>

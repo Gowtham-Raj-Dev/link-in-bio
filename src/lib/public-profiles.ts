@@ -1,6 +1,6 @@
 "use client";
 
-import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, increment, setDoc } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { getTheme } from "@/lib/themes";
 import type { AppData } from "@/lib/types";
@@ -20,12 +20,20 @@ export interface PublicProfileEntry {
   socialsCount: number;
   views: number;
   clicks: number;
+  likes: number;
   updatedAt: string;
 }
 
-const CACHE_KEY = "linkinbio:directory:v1";
+const CACHE_KEY = "linkinbio:directory:v2";
+const LIKED_PREFIX = "linkinbio:liked:";
 
-function toPublicEntry(id: string, raw: Partial<AppData>, views = 0, clicks = 0): PublicProfileEntry | null {
+function toPublicEntry(
+  id: string,
+  raw: Partial<AppData>,
+  views = 0,
+  clicks = 0,
+  likes = 0
+): PublicProfileEntry | null {
   const p = raw.profile;
   const username = String(p?.username || "").trim().toLowerCase();
   if (!username) return null;
@@ -57,18 +65,18 @@ function toPublicEntry(id: string, raw: Partial<AppData>, views = 0, clicks = 0)
     socialsCount,
     views: Math.max(0, Number(views) || 0),
     clicks: Math.max(0, Number(clicks) || 0),
+    likes: Math.max(0, Number(likes) || 0),
     updatedAt: String(raw.updatedAt || ""),
   };
 }
 
 /**
  * Fetch all public LinkinBio user profiles (users/{uid}) paired with real
- * view & click counts from analytics/{username}. Never fabricates counts.
+ * view, click & like counts from analytics/{username}. Never fabricates counts.
  */
 export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
   const db = getFirebaseDb();
   if (!db) {
-    // Offline/local fallback without Firebase env keys: check browser-local public profiles.
     if (typeof window === "undefined") return [];
     const local: PublicProfileEntry[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -76,7 +84,7 @@ export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
       if (!k || !k.startsWith("linkinbio:public:")) continue;
       try {
         const parsed = JSON.parse(window.localStorage.getItem(k) || "{}") as Partial<AppData>;
-        const entry = toPublicEntry(k, parsed, 0, 0);
+        const entry = toPublicEntry(k, parsed, 0, 0, 0);
         if (entry) local.push(entry);
       } catch {
         /* ignore malformed item */
@@ -90,13 +98,14 @@ export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
     getDocs(collection(db, "analytics")).catch(() => null),
   ]);
 
-  const statsMap = new Map<string, { views: number; clicks: number }>();
+  const statsMap = new Map<string, { views: number; clicks: number; likes: number }>();
   if (analyticsSnap) {
     analyticsSnap.forEach((docSnap) => {
       const d = docSnap.data() || {};
       statsMap.set(docSnap.id.toLowerCase(), {
         views: Number(d.views || 0),
         clicks: Number(d.clicks || 0),
+        likes: Number(d.likes || 0),
       });
     });
   }
@@ -106,8 +115,8 @@ export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
     const raw = docSnap.data() as Partial<AppData>;
     const uname = String(raw?.profile?.username || "").trim().toLowerCase();
     if (!uname) return;
-    const st = statsMap.get(uname) ?? { views: 0, clicks: 0 };
-    const entry = toPublicEntry(docSnap.id, raw, st.views, st.clicks);
+    const st = statsMap.get(uname) ?? { views: 0, clicks: 0, likes: 0 };
+    const entry = toPublicEntry(docSnap.id, raw, st.views, st.clicks, st.likes);
     if (!entry) return;
 
     const existing = byUsername.get(uname);
@@ -119,6 +128,7 @@ export async function fetchPublicProfiles(): Promise<PublicProfileEntry[]> {
   const list = Array.from(byUsername.values()).sort(
     (a, b) =>
       b.views - a.views ||
+      b.likes - a.likes ||
       b.linksCount - a.linksCount ||
       b.updatedAt.localeCompare(a.updatedAt)
   );
@@ -147,22 +157,53 @@ export function readCachedProfiles(): PublicProfileEntry[] | null {
   return null;
 }
 
-/** Fetch live view/click totals for a single public profile from analytics/{username}. */
+/** Fetch live view/click/like totals for a single public profile from analytics/{username}. */
 export async function fetchProfileAnalytics(
   username: string
-): Promise<{ views: number; clicks: number } | null> {
+): Promise<{ views: number; clicks: number; likes: number } | null> {
   const db = getFirebaseDb();
   const clean = username.trim().toLowerCase();
   if (!db || !clean) return null;
   try {
     const snap = await getDoc(doc(db, "analytics", clean));
-    if (!snap.exists()) return { views: 0, clicks: 0 };
+    if (!snap.exists()) return { views: 0, clicks: 0, likes: 0 };
     const d = snap.data() || {};
     return {
       views: Math.max(0, Number(d.views || 0)),
       clicks: Math.max(0, Number(d.clicks || 0)),
+      likes: Math.max(0, Number(d.likes || 0)),
     };
   } catch {
     return null;
   }
+}
+
+export function hasLikedProfile(username: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(`${LIKED_PREFIX}${username.trim().toLowerCase()}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export async function likePublicProfile(username: string): Promise<boolean> {
+  const clean = username.trim().toLowerCase();
+  if (!clean || hasLikedProfile(clean)) return false;
+  try {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(`${LIKED_PREFIX}${clean}`, "1");
+    }
+  } catch {
+    /* ignore */
+  }
+  const db = getFirebaseDb();
+  if (db) {
+    try {
+      await setDoc(doc(db, "analytics", clean), { likes: increment(1) }, { merge: true });
+    } catch {
+      /* keep optimistic local mark */
+    }
+  }
+  return true;
 }

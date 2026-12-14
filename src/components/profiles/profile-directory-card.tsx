@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Eye, Link2, MapPin, MousePointerClick } from "lucide-react";
-import type { PublicProfileEntry } from "@/lib/public-profiles";
+import { ArrowUpRight, Eye, Heart, Link2, MapPin, MousePointerClick } from "lucide-react";
+import {
+  hasLikedProfile,
+  likePublicProfile,
+  type PublicProfileEntry,
+} from "@/lib/public-profiles";
 
 export function ProfileDirectoryCard({
   profile,
@@ -13,11 +16,24 @@ export function ProfileDirectoryCard({
   showClicks?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [liked, setLiked] = useState(() => hasLikedProfile(profile.username));
+  const [likes, setLikes] = useState(profile.likes);
   const initial = (profile.displayName || profile.username || "C").charAt(0).toUpperCase();
 
+  const handleLike = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (liked) return;
+    setLiked(true);
+    setLikes((n) => n + 1);
+    void likePublicProfile(profile.username);
+  };
+
   return (
-    <Link
+    <a
       href={`/u/${encodeURIComponent(profile.username)}`}
+      target="_blank"
+      rel="noopener noreferrer"
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
     >
       {/* Theme Strip Cover */}
@@ -25,11 +41,24 @@ export function ProfileDirectoryCard({
         className="relative h-20 w-full shrink-0 overflow-hidden"
         style={{ background: profile.coverBackground }}
       >
-        <div className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-          <Eye className="h-3 w-3" />
-          <span className="tabular-nums">
-            {profile.views.toLocaleString()} {profile.views === 1 ? "view" : "views"}
+        <div className="absolute right-3 top-3 flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+            <Eye className="h-3 w-3" />
+            <span className="tabular-nums">{profile.views.toLocaleString()}</span>
           </span>
+          <button
+            type="button"
+            onClick={handleLike}
+            aria-label={`Like ${profile.displayName}`}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition ${
+              liked
+                ? "bg-rose-500 text-white shadow-sm"
+                : "bg-black/60 text-white hover:bg-rose-500/85"
+            }`}
+          >
+            <Heart className={`h-3 w-3 ${liked ? "fill-white" : ""}`} />
+            <span className="tabular-nums">{likes.toLocaleString()}</span>
+          </button>
         </div>
       </div>
 
@@ -61,7 +90,10 @@ export function ProfileDirectoryCard({
               @{profile.username}
             </p>
           </div>
-          <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          <span
+            title="Open profile in new tab"
+            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+          >
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>
         </div>
@@ -71,10 +103,14 @@ export function ProfileDirectoryCard({
         </p>
 
         {/* Stats Footer */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-[11px] font-medium text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3 text-[11px] font-medium text-muted-foreground">
           <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
             <Link2 className="h-3 w-3" />
             {profile.linksCount} {profile.linksCount === 1 ? "link" : "links"}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
+            <Eye className="h-3 w-3" />
+            {profile.views.toLocaleString()} views
           </span>
           {showClicks && (
             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
@@ -83,13 +119,13 @@ export function ProfileDirectoryCard({
             </span>
           )}
           {profile.location && (
-            <span className="ml-auto inline-flex max-w-[140px] items-center gap-1 truncate">
+            <span className="ml-auto inline-flex max-w-[130px] items-center gap-1 truncate">
               <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate">{profile.location}</span>
             </span>
           )}
         </div>
       </div>
-    </Link>
+    </a>
   );
 }

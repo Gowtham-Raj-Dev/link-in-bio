@@ -42,6 +42,7 @@ export function emptyData(displayName = "", avatar = ""): AppData {
       showSocialIcons: true,
       openLinksInNewTab: true,
       showCodeLoveFloater: true,
+      themeChosen: false,
     },
     updatedAt: new Date().toISOString(),
   };

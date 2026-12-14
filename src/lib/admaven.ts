@@ -10,7 +10,7 @@
  */
 export const ADMAVEN: { enabled: boolean; pop: { on: boolean; zone: string }; floater: { on: boolean; zone: string } } = {
   enabled: true,
-  pop: { on: true, zone: "1740447" },
+  pop: { on: false, zone: "1740447" },
   floater: { on: true, zone: "1740449" },
 };
 

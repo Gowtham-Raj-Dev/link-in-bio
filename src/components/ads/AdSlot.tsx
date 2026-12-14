@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ADSTERRA, type BannerSize } from "@/lib/adsterra";
 import styles from "./AdSlot.module.css";
 
@@ -39,8 +40,10 @@ export function adsAllowed() {
 
 const HEAD = `<meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{display:flex;justify-content:center}</style>`;
 
-function bannerDoc(key: string, w: number, h: number) {
-  return `<!doctype html><html><head>${HEAD}</head><body><script>atOptions={'key':'${key}','format':'iframe','height':${h},'width':${w},'params':{}};</script><script data-cfasync="false" src="${ADSTERRA.bannerHost}${key}"></script></body></html>`;
+function bannerDoc(key: string, w: number, h: number, page: string, slotId: string) {
+  const safePage = page.replace(/[^a-zA-Z0-9/_-]/g, "").slice(0, 60);
+  const safeSlot = slotId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+  return `<!doctype html><html><head>${HEAD}</head><body><script>atOptions={'key':'${key}','format':'iframe','height':${h},'width':${w},'params':{'page':'${safePage}','slot':'${safeSlot}'}};</script><script data-cfasync="false" src="${ADSTERRA.bannerHost}${key}"></script></body></html>`;
 }
 
 function useWhenNear(ref: React.RefObject<HTMLElement | null>, on: boolean) {
@@ -72,6 +75,8 @@ function useWhenNear(ref: React.RefObject<HTMLElement | null>, on: boolean) {
 }
 
 export function AdSlot(props: Props) {
+  const pathname = usePathname() || "/";
+  const slotId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [allowed, setAllowed] = useState(false);
@@ -81,11 +86,12 @@ export function AdSlot(props: Props) {
 
   useEffect(() => {
     setDecided(true);
+    setEmpty(false);
     if (!adsAllowed()) return;
     setAllowed(true);
     const wide = boxRef.current?.parentElement?.clientWidth ?? window.innerWidth;
     setSize(props.size === "responsive" ? (wide >= 740 ? "728x90" : wide >= 490 ? "468x60" : "320x50") : props.size);
-  }, [props.size]);
+  }, [props.size, pathname]);
 
   const near = useWhenNear(boxRef, allowed && !empty);
 
@@ -120,12 +126,13 @@ export function AdSlot(props: Props) {
       <div className={styles.box} style={{ width: w, height: h }}>
         {near && (
           <iframe
+            key={`${size}-${pathname}-${slotId}`}
             ref={frameRef}
             title="Advertisement"
             className={styles.frame}
             width={w}
             height={h}
-            srcDoc={bannerDoc(ADSTERRA.banners[size], w, h)}
+            srcDoc={bannerDoc(ADSTERRA.banners[size], w, h, pathname, slotId)}
             sandbox={sandbox}
             scrolling="no"
           />

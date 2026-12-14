@@ -174,10 +174,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="mt-16 flex min-w-0 flex-1">
           <main className="min-w-0 flex-1 p-5 sm:p-8">
             <div className="mx-auto max-w-6xl space-y-6">
-              <DashboardCompactStrip count={3} />
+              <DashboardCompactStrip key={`top-${pathname}`} count={3} />
               {children}
               <div className="border-t border-border pt-6">
-                <DashboardBottomAds />
+                <DashboardBottomAds key={`bot-${pathname}`} />
               </div>
             </div>
           </main>

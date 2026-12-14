@@ -124,13 +124,11 @@ export const THEMES: Theme[] = [
   {
     id: "aurora",
     name: "Aurora",
-    description: "Glass panel over drifting green and violet light.",
+    description: "Drifting emerald and violet aurora over dark glass buttons.",
     tag: "Dark",
-    layout: "card",
+    layout: "center",
     background:
       "radial-gradient(70% 50% at 0% 10%, rgba(45,212,191,0.55), transparent 65%), radial-gradient(70% 55% at 100% 60%, rgba(139,92,246,0.5), transparent 65%), #0c2522",
-    card: "rgba(12,37,34,0.45)",
-    cardBorder: "1px solid rgba(153,246,228,0.18)",
     text: "#ecfdf5",
     muted: "#99f6e4",
     buttonBg: "rgba(255,255,255,0.08)",
@@ -203,13 +201,11 @@ export const THEMES: Theme[] = [
   {
     id: "glass",
     name: "Glass",
-    description: "Frosted glass card over a soft pastel blur.",
+    description: "Soft pastel blur with translucent frosted glass buttons.",
     tag: "Light",
-    layout: "card",
+    layout: "center",
     background:
       "radial-gradient(60% 50% at 0% 0%, #c7d2fe, transparent 70%), radial-gradient(60% 50% at 100% 30%, #f5d0fe, transparent 70%), radial-gradient(70% 50% at 50% 100%, #a5f3fc, transparent 70%), #f8fafc",
-    card: "rgba(255,255,255,0.45)",
-    cardBorder: "1px solid rgba(255,255,255,0.8)",
     text: "#1e293b",
     muted: "#55657d",
     buttonBg: "rgba(255,255,255,0.6)",

@@ -148,18 +148,42 @@ function LinksVisual() {
 }
 
 function ThemesVisual() {
+  const THEME_SHOWCASE_CARDS = [
+    { name: "Twilight", img: "/bg-images/bg-1.webp", pill: "Photo BG" },
+    { name: "Aurora", img: "/bg-images/bg-5.jpg", pill: "Blurred" },
+    { name: "Sunset", img: "/bg-images/bg-7.jpg", pill: "Warm" },
+    { name: "Minimal", img: "/bg-images/bg-4.jpg", pill: "Clean" },
+    { name: "Ocean", img: "/bg-images/bg-8.jpg", pill: "Glass" },
+    { name: "Neon", img: "/bg-images/bg-10.jpg", pill: "Studio" },
+    { name: "Forest", img: "/bg-images/bg-2.jpg", pill: "Scenic" },
+  ];
+
   return (
     <div aria-hidden="true" className="mt-auto grid grid-cols-4 gap-2 pt-6">
-      {THEMES.slice(0, 7).map((theme) => (
+      {THEME_SHOWCASE_CARDS.map((card) => (
         <span
-          key={theme.id}
-          title={theme.name}
-          className="h-11 rounded-xl border border-black/10 dark:border-white/15"
-          style={{ background: theme.background }}
-        />
+          key={card.name}
+          title={card.name}
+          className="relative flex h-12 flex-col justify-between overflow-hidden rounded-xl border border-black/15 p-1.5 shadow-sm dark:border-white/15"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={card.img}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover brightness-75"
+          />
+          <span className="relative flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-white/90" />
+            <span className="h-1 flex-1 rounded-full bg-white/75" />
+          </span>
+          <span className="relative flex items-center justify-between gap-1">
+            <span className="h-2 w-full rounded-md bg-white/25 ring-1 ring-white/30 backdrop-blur-[2px]" />
+          </span>
+        </span>
       ))}
-      <span className="flex h-11 items-center justify-center rounded-xl border border-dashed border-border text-muted-foreground">
-        <ImagePlus className="h-4 w-4" />
+      <span className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground">
+        <ImagePlus className="h-4 w-4 text-primary" />
+        <span className="text-[9px] font-medium">Photo</span>
       </span>
     </div>
   );
@@ -218,20 +242,50 @@ function QrVisual() {
 function EmbedVisual() {
   return (
     <div aria-hidden="true" className="mt-auto space-y-2.5 pt-6">
-      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-600">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-lg">
+      <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-zinc-950">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/bg-images/bg-9.webp"
+          alt=""
+          className="h-full w-full object-cover opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20" />
+        <div className="absolute left-3 top-2.5 flex items-center gap-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+          YouTube
+        </div>
+        <span className="absolute right-3 top-2.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white/90">
+          04:18
+        </span>
+        <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg ring-4 ring-white/20">
           <Play className="h-4 w-4 translate-x-px fill-current" />
         </span>
-        <span className="absolute inset-x-3 bottom-3 h-1 overflow-hidden rounded-full bg-white/30">
-          <span className="block h-full w-2/5 rounded-full bg-white" />
-        </span>
+        <div className="absolute inset-x-3 bottom-2.5 space-y-1.5">
+          <p className="truncate text-[11px] font-medium text-white">
+            Creator Setup &amp; Behind the Scenes
+          </p>
+          <span className="block h-1 overflow-hidden rounded-full bg-white/30">
+            <span className="block h-full w-2/5 rounded-full bg-rose-500" />
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2">
+      <div className="flex items-center gap-2.5 rounded-xl border border-border bg-background px-3 py-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/bg-images/bg-6.jpg"
+          alt=""
+          className="h-8 w-8 shrink-0 rounded-lg object-cover"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[11px] font-semibold text-foreground">
+            Midnight Focus — Podcast Ep. 12
+          </p>
+          <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-muted">
+            <span className="block h-full w-2/5 rounded-full bg-emerald-500" />
+          </span>
+        </div>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
           <Play className="h-3 w-3 translate-x-px fill-current" />
-        </span>
-        <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-          <span className="block h-full w-1/3 rounded-full bg-emerald-500" />
         </span>
       </div>
     </div>

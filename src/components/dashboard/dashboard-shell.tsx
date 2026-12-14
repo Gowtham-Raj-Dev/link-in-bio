@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   ExternalLink,
+  Globe,
   LayoutGrid,
   Link2,
   LogOut,
@@ -28,12 +29,18 @@ import { DashboardBottomAds, DashboardCompactStrip } from "@/components/ads/Dash
 import { SocialBarAd } from "@/components/ads/SocialBarAd";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+const NAV: Array<{
+  label: string;
+  href: string;
+  icon: typeof LayoutGrid;
+  external?: boolean;
+}> = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid },
   { label: "My Profile", href: "/dashboard/profile", icon: UserCircle },
   { label: "Links", href: "/dashboard/links", icon: Link2 },
   { label: "Themes", href: "/dashboard/themes", icon: Palette },
   { label: "Socials", href: "/dashboard/socials", icon: Share2 },
+  { label: "Mini Sites", href: "https://minisites.codelove.in", icon: Globe, external: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -54,6 +61,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       <nav className="flex-1 space-y-1 px-3 py-4">
         {NAV.map((item) => {
+          if (item.external) {
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+              >
+                <span className="flex items-center gap-3">
+                  <item.icon className="h-[18px] w-[18px] text-primary" />
+                  {item.label}
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+              </a>
+            );
+          }
           const active =
             item.href === "/dashboard"
               ? pathname === "/dashboard"

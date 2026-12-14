@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { ArrowUpRight } from "lucide-react";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { getTheme } from "@/lib/themes";
@@ -11,6 +12,8 @@ export interface MiniProfileData {
   initials: string;
   /** CSS background for the avatar circle. */
   avatar: string;
+  /** Optional photo path for real person avatar display. */
+  avatarImg?: string;
   socials: SocialPlatform[];
   links: string[];
 }
@@ -23,6 +26,7 @@ export const SAMPLE_PROFILES = {
     bio: "Home bakery · Fresh cakes made to order",
     initials: "MB",
     avatar: "linear-gradient(135deg, #fb923c, #db2777)",
+    avatarImg: "/avatars/meera.jpg",
     socials: ["instagram", "whatsapp", "facebook"],
     links: [
       "🛒 Order on WhatsApp",
@@ -37,6 +41,7 @@ export const SAMPLE_PROFILES = {
     bio: "Full-stack developer · Open to work",
     initials: "AD",
     avatar: "linear-gradient(135deg, #22d3ee, #6366f1)",
+    avatarImg: "/avatars/arjun.jpg",
     socials: ["github", "linkedin", "x"],
     links: ["💻 My projects", "📄 Download résumé", "▶️ Coding tutorials", "✉️ Hire me"],
   },
@@ -46,6 +51,7 @@ export const SAMPLE_PROFILES = {
     bio: "Travel creator · New vlog every Friday",
     initials: "ZK",
     avatar: "linear-gradient(135deg, #e879f9, #7c3aed)",
+    avatarImg: "/avatars/zara.jpg",
     socials: ["instagram", "youtube", "telegram"],
     links: ["🎬 Watch the latest vlog", "🎒 My travel gear", "🤝 Brand collabs", "📬 Newsletter"],
   },
@@ -86,13 +92,21 @@ export function MiniProfile({
     <>
       <span
         className={cn(
-          "relative flex shrink-0 items-center justify-center rounded-full font-bold text-white",
+          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white",
           compact ? "h-11 w-11 text-xs" : "h-16 w-16 text-lg",
           isCover && (compact ? "-mt-6" : "-mt-9")
         )}
         style={{ background: profile.avatar, boxShadow: theme.avatarRing }}
       >
-        {profile.initials}
+        {profile.avatarImg ? (
+          <img
+            src={profile.avatarImg}
+            alt={profile.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          profile.initials
+        )}
       </span>
       <span
         className={cn("mt-2.5 font-bold leading-tight", compact ? "text-xs" : "text-[15px]")}

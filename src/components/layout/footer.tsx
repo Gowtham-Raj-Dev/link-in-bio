@@ -15,6 +15,7 @@ const FOOTER_GROUPS = [
       { label: "Profiles", href: "/profiles" },
       { label: "Templates", href: "/templates" },
   { label: "Themes", href: "/#themes" },
+      { label: "MiniSites Builder", href: "https://minisites.codelove.in" },
       { label: "Analytics", href: "/#analytics" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "FAQ", href: "/#faq" },
@@ -62,12 +63,23 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href.startsWith("http") ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   Eye,
+  Globe,
   Link2,
   Lock,
   MousePointerClick,
@@ -315,6 +317,35 @@ export default function OverviewPage() {
           )}
         </Card>
       </div>
+
+      {/* MiniSites cross-promotion */}
+      <Card className="border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+              <Globe className="h-3.5 w-3.5" />
+              MiniSites by CodeLove
+            </span>
+            <h3 className="text-lg font-bold tracking-tight">
+              Need a full multi-section website beyond a link list?
+            </h3>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              Launch a complete website with product pricing, photo galleries, FAQs, WhatsApp orders &amp; custom HTML/CSS/JS free at minisites.codelove.in.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a
+              href="https://minisites.codelove.in"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button className="gap-1.5">
+                Build on MiniSites <ArrowUpRight className="h-4 w-4" />
+              </Button>
+            </a>
+          </div>
+        </div>
+      </Card>
 
       <PrivacyNotice compact />
     </div>

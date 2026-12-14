@@ -4,6 +4,7 @@ import { Platforms } from "@/components/landing/platforms";
 import { FeaturedProfiles } from "@/components/landing/featured-profiles";
 import { Audience } from "@/components/landing/audience";
 import { Features } from "@/components/landing/features";
+import { ThemesShowcase } from "@/components/landing/themes-showcase";
 import { MiniSitesPromo } from "@/components/landing/minisites-promo";
 import { AnalyticsSection } from "@/components/landing/analytics-section";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -28,6 +29,7 @@ export default function HomePage() {
       <Audience />
       <AdRow kind="boxes" max={4} />
       <Features />
+      <ThemesShowcase />
       <MiniSitesPromo />
       <AdRow kind="strip" />
       <AnalyticsSection />

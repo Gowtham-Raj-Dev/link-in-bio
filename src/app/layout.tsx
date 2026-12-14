@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/constants";
 import { ADSENSE_CLIENT, GA_MEASUREMENT_ID } from "@/lib/adsense";
 import Script from "next/script";
 import { KEYWORDS, OG_IMAGE, SITE_JSON_LD } from "@/lib/seo";
+import { ADMAVEN_SCRIPT } from "@/lib/admaven";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -99,16 +100,20 @@ export default function RootLayout({
         {ADSENSE_CLIENT ? (
           <>
             <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+            {/* No ads of any kind on creators' public pages (/u/<username>), so the tag is skipped there. */}
             <script
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-              crossOrigin="anonymous"
+              suppressHydrationWarning
+              dangerouslySetInnerHTML={{
+                __html: `if(location.pathname.indexOf("/u/")!==0){var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}";document.head.appendChild(s);}`,
+              }}
             />
           </>
         ) : null}
         {/* CodeLove Analytics (admin.codelove.in). async, not defer: React treats <script async src> as a resource and
             skips it during hydration; a defer script gets compared with the script AdSense inserts into <head>. */}
         <script async src="https://admin.codelove.in/t.js" />
+        {/* AdMaven Pop + Floater: switch on or off in src/lib/admaven.ts */}
+        {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
       <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
         {/* Apply the saved/system color mode before paint to avoid a flash. */}

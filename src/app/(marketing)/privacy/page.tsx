@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-const UPDATED = "October 10, 2026";
+const UPDATED = "December 14, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -122,6 +122,16 @@ export default function PrivacyPage() {
             </a>
             . Where the law requires your consent for advertising cookies, we
             will ask for it before they are used.
+          </p>
+          <p>
+            We also show ads from Ad-Maven, a third-party ad network. They load only
+            after the page has finished loading, and never on public profile pages
+            (/u/your-username). Ad-Maven and its partners may use cookies and similar
+            technologies to show and measure ads. Its own privacy policy is on{" "}
+            <a href="https://ad-maven.com" rel="noopener noreferrer">
+              ad-maven.com
+            </a>
+            .
           </p>
 
           <h2>6. Sharing</h2>

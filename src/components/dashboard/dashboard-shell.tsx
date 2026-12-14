@@ -25,8 +25,6 @@ import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/hooks/use-app-data";
 import { Modal } from "@/components/ui/modal";
 import { ProfileView } from "@/components/profile/profile-view";
-import { DashboardBottomAds, DashboardCompactStrip } from "@/components/ads/DashboardAds";
-import { SocialBarAd } from "@/components/ads/SocialBarAd";
 import { cn } from "@/lib/utils";
 
 const NAV: Array<{
@@ -199,16 +197,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="mt-16 flex min-w-0 flex-1">
           <main className="min-w-0 flex-1 p-5 sm:p-8">
             <div className="mx-auto max-w-6xl space-y-6">
-              <DashboardCompactStrip key={`top-${pathname}`} count={3} />
               {children}
-              <div className="border-t border-border pt-6">
-                <DashboardBottomAds key={`bot-${pathname}`} />
-              </div>
             </div>
           </main>
         </div>
       </div>
-      <SocialBarAd />
 
       {/* Mobile Live Preview Modal */}
       <Modal 

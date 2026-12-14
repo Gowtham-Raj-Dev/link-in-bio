@@ -89,12 +89,13 @@ export default async function LandingPageRoute({ params }: Params) {
               >
                 Create your free page <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link
+              {/* <a>, not <Link>: a full page load leaves this page's ads behind (no ads on /u/ pages). */}
+              <a
                 href="/u/ariacreates"
                 className="inline-flex h-12 items-center rounded-full border border-border bg-card px-7 text-sm font-semibold transition-colors hover:border-primary/50"
               >
                 See a demo page
-              </Link>
+              </a>
             </div>
           </div>
           <div className="mx-auto w-56 sm:w-64">

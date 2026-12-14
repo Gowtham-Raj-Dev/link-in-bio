@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Eye, Heart, Link2, Search, Users } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { SmallAdsRow } from "@/components/ads/DashboardAds";
 import { ProfileDirectoryCard } from "@/components/profiles/profile-directory-card";
 import {
   fetchPublicProfiles,
@@ -189,7 +188,6 @@ export function PublicProfilesDirectory() {
                       />
                     ))}
                   </div>
-                  <SmallAdsRow label="Sponsored" />
                 </div>
               );
             })}

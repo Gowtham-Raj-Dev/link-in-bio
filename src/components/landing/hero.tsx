@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, Check, Eye, MousePointerClick, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { ClaimForm } from "@/components/landing/claim-form";
@@ -57,13 +56,14 @@ export function Hero() {
           </ul>
 
           <p className="fade-up mt-6 text-sm" style={delay(0.34)}>
-            <Link
+            {/* <a>, not <Link>: a full page load leaves this page's ads behind (no ads on /u/ pages). */}
+            <a
               href={`/u/${DEMO_USERNAME}`}
               className="group inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
             >
               See a live example page
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            </a>
           </p>
         </div>
 

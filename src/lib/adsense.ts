@@ -3,7 +3,9 @@
  */
 
 /** Google AdSense publisher ID, e.g. "ca-pub-1234567890123456". */
-export const ADSENSE_CLIENT: string = "ca-pub-1282068947061740";
+// Off while this site runs AdMaven (lib/admaven.ts): Google doesn't allow AdSense on pages with a popunder, and a violation
+// would count against codelove.in's account. To go back, switch AdMaven off first, then put "ca-pub-1282068947061740" here.
+export const ADSENSE_CLIENT: string = "";
 
 /**
  * Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX". Used only when the Firebase one

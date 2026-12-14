@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Image as ImageIcon, LayoutTemplate, Palette as PaletteIcon, RotateCcw, Shuffle, SlidersHorizontal, Trash2, Undo2, Upload, Wand2 } from "lucide-react";
+import { Check, Image as ImageIcon, LayoutTemplate, Lock, Palette as PaletteIcon, RotateCcw, Shuffle, SlidersHorizontal, Trash2, Undo2, Upload, Wand2 } from "lucide-react";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -698,8 +698,11 @@ export default function ThemesPage() {
     showToast("Uploaded image removed");
   };
 
-  const isFirstThemeSetup = data.settings.themeChosen === false && !data.profile.customTheme?.enabled;
+  const themeLocked = !data.settings.themeChosen && !data.profile.customTheme?.enabled && !data.profile.customBg;
+  const isFirstThemeSetup = themeLocked;
   const starterChoices = THEMES.slice(0, 6);
+  const LOCKED_TABS = new Set(["create", "images", "my_images", "advanced"]);
+  const activeTabIsLocked = themeLocked && LOCKED_TABS.has(activeTab);
 
   const confirmStarterAndEdit = () => {
     update((prev) => ({
@@ -707,7 +710,7 @@ export default function ThemesPage() {
       settings: { ...prev.settings, themeChosen: true },
     }));
     setActiveTab("create");
-    showToast(`Editing ${currentTheme.name} in Creator Studio`);
+    showToast(`Theme "${currentTheme.name}" confirmed — Creator Studio unlocked!`);
   };
 
   return (
@@ -746,10 +749,18 @@ export default function ThemesPage() {
             <Button
               type="button"
               size="sm"
-              onClick={() => setActiveTab("create")}
+              onClick={() => {
+                if (themeLocked) {
+                  setActiveTab("colors");
+                  showToast("Choose a theme or click Use & Edit first to unlock Creator Studio.");
+                  return;
+                }
+                setActiveTab("create");
+              }}
               className="gap-1.5"
             >
-              <Wand2 className="h-3.5 w-3.5" /> Open Creator Studio
+              {themeLocked ? <Lock className="h-3.5 w-3.5" /> : <Wand2 className="h-3.5 w-3.5" />}
+              {themeLocked ? "Pick a Theme to Edit" : "Open Creator Studio"}
             </Button>
           </div>
         </div>
@@ -757,12 +768,12 @@ export default function ThemesPage() {
         {/* Clean scrollable Studio Tabs */}
         <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-border bg-muted/60 p-1.5">
           {[
-            { id: "templates", label: "Templates", icon: LayoutTemplate },
-            { id: "colors", label: "Themes", icon: PaletteIcon },
-            { id: "create", label: "Creator Studio", icon: Wand2 },
-            { id: "images", label: "Backgrounds", icon: ImageIcon },
-            { id: "my_images", label: "My Uploads", icon: Upload },
-            { id: "advanced", label: "Layout & Effects", icon: SlidersHorizontal },
+            { id: "templates", label: "Templates", icon: LayoutTemplate, locked: false },
+            { id: "colors", label: "Themes", icon: PaletteIcon, locked: false },
+            { id: "create", label: "Creator Studio", icon: Wand2, locked: themeLocked },
+            { id: "images", label: "Backgrounds", icon: ImageIcon, locked: themeLocked },
+            { id: "my_images", label: "My Uploads", icon: Upload, locked: themeLocked },
+            { id: "advanced", label: "Layout & Effects", icon: SlidersHorizontal, locked: themeLocked },
           ].map((t) => {
             const TabIcon = t.icon;
             const active = activeTab === t.id;
@@ -770,16 +781,26 @@ export default function ThemesPage() {
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setActiveTab(t.id as typeof activeTab)}
+                onClick={() => {
+                  if (t.locked) {
+                    setActiveTab("colors");
+                    showToast("Choose a starting theme or template first to unlock editing.");
+                    return;
+                  }
+                  setActiveTab(t.id as typeof activeTab);
+                }}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm",
                   active
                     ? "bg-background text-foreground shadow-sm ring-1 ring-border"
-                    : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
+                    : t.locked
+                      ? "text-muted-foreground/55 hover:text-muted-foreground"
+                      : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
                 )}
               >
                 <TabIcon className="h-4 w-4 shrink-0" />
                 <span>{t.label}</span>
+                {t.locked && <Lock className="h-3 w-3 opacity-75" />}
               </button>
             );
           })}
@@ -878,7 +899,30 @@ export default function ThemesPage() {
           </div>
         )}
 
-        {activeTab === "templates" ? (
+        {activeTabIsLocked ? (
+          <div className="rounded-2xl border border-dashed border-primary/40 bg-card p-8 text-center space-y-4">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Lock className="h-6 w-6" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold text-foreground">Choose a Theme First to Unlock Editing</h2>
+              <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                Pick a template, click any color theme, shuffle a random starter theme, or confirm &ldquo;{currentTheme.name}&rdquo; below to unlock Creator Studio, Backgrounds, and Layout customization.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab("colors")}>
+                Browse {THEMES.length} Themes
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab("templates")}>
+                Browse Templates
+              </Button>
+              <Button type="button" size="sm" onClick={confirmStarterAndEdit}>
+                Use &ldquo;{currentTheme.name}&rdquo; &amp; Unlock →
+              </Button>
+            </div>
+          </div>
+        ) : activeTab === "templates" ? (
           <div className="space-y-4">
             <div className="rounded-2xl border border-border bg-card p-4 text-sm">
               <p className="font-semibold tracking-tight">Ready-made templates</p>

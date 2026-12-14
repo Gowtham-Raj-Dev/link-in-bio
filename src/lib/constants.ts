@@ -443,6 +443,7 @@ export const LINK_ICONS = [
 export const NAV_LINKS = [
   { label: "Features", href: "/#features" },
   { label: "Who it's for", href: "/#who-its-for" },
+  { label: "Profiles", href: "/profiles" },
   { label: "Templates", href: "/templates" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "FAQ", href: "/#faq" },

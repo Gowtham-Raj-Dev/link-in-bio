@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Globe, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Eye, Globe, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { getTheme, PROFILE_FONTS_URL, SHAPE_RADIUS, type Theme } from "@/lib/themes";
@@ -24,6 +24,8 @@ interface ProfileViewProps {
   scrollRootId?: string;
   /** Skip the font stylesheet link (galleries load it once for all cards). */
   skipFontLink?: boolean;
+  /** Live public view count for /u/[username] pages. */
+  viewCount?: number | null;
 }
 
 function embedFor(url: string): string | null {
@@ -126,7 +128,7 @@ function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
 }
 
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
-export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false }: ProfileViewProps) {
+export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false, viewCount = null }: ProfileViewProps) {
   const baseTheme = getTheme(data.themeId);
   const { profile, links, socials, settings } = data;
   const theme = profile.customTheme?.enabled
@@ -1169,6 +1171,17 @@ export function ProfileView({ data, preview = false, previewDevice = "mobile", s
         isDesktopLeftAligned ? d("mt-8 items-start text-left", "lg:mt-8 lg:items-start lg:text-left") : ""
       } ${extraClass}`}
     >
+      {typeof viewCount === "number" && (
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
+          style={{ background: btnBg, color: btnText, border: btnBorder }}
+        >
+          <Eye className="h-3 w-3 opacity-80" />
+          <span className="tabular-nums opacity-85">
+            {viewCount.toLocaleString()} {viewCount === 1 ? "profile view" : "profile views"}
+          </span>
+        </span>
+      )}
       {settings.showPrivacyBadge && (
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, increment } from "firebase/firestore";
 import { bumpAnalytics } from "@/lib/daily-stats";
+import { fetchProfileAnalytics } from "@/lib/public-profiles";
 import { emptyData, loadPublicProfile } from "@/lib/storage";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import type { AppData } from "@/lib/types";
@@ -15,6 +16,7 @@ import type { AppData } from "@/lib/types";
 export function PublicProfileClient({ username }: { username: string }) {
   const [state, setState] = useState<"loading" | "found" | "missing">("loading");
   const [data, setData] = useState<AppData | null>(null);
+  const [viewCount, setViewCount] = useState<number | null>(null);
   const viewCounted = useRef(false);
 
   const decoded = decodeURIComponent(username).toLowerCase();
@@ -107,9 +109,17 @@ export function PublicProfileClient({ username }: { username: string }) {
       try {
         const db = getFirebaseDb();
         if (db && data.profile.username && decoded !== DEMO_USERNAME) {
-          bumpAnalytics(db, data.profile.username, { views: increment(1) }, "dailyViews").catch(
-            console.error
-          );
+          fetchProfileAnalytics(data.profile.username).then((stats) => {
+            const current = stats?.views ?? 0;
+            setViewCount(current + 1);
+            bumpAnalytics(db, data.profile.username, { views: increment(1) }, "dailyViews").catch(
+              console.error
+            );
+          }).catch(() => {
+            bumpAnalytics(db, data.profile.username, { views: increment(1) }, "dailyViews").catch(
+              console.error
+            );
+          });
         }
       } catch (e) {
         console.error("Failed to increment views", e);
@@ -157,7 +167,7 @@ export function PublicProfileClient({ username }: { username: string }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <ProfileView data={data} />
+      <ProfileView data={data} viewCount={viewCount} />
     </div>
   );
 }

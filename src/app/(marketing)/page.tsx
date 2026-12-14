@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/landing/hero";
 import { Platforms } from "@/components/landing/platforms";
+import { FeaturedProfiles } from "@/components/landing/featured-profiles";
 import { Audience } from "@/components/landing/audience";
 import { Features } from "@/components/landing/features";
 import { ThemesShowcase } from "@/components/landing/themes-showcase";
@@ -23,6 +24,7 @@ export default function HomePage() {
       <Hero />
       <AdRow kind="strip" />
       <Platforms />
+      <FeaturedProfiles />
       <Audience />
       <AdRow kind="boxes" max={4} />
       <Features />

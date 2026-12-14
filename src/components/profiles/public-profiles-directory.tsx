@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Eye, Heart, Link2, Search, Users } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { AdRow } from "@/components/ads/AdRow";
+import { SmallAdsRow } from "@/components/ads/DashboardAds";
 import { ProfileDirectoryCard } from "@/components/profiles/profile-directory-card";
 import {
   fetchPublicProfiles,
@@ -66,8 +66,6 @@ export function PublicProfilesDirectory() {
   return (
     <section className="py-10 sm:py-14">
       <Container className="space-y-8">
-        <AdRow kind="strip" mobileCount={3} />
-
         {/* Aggregate Stats Bar */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-5">
@@ -175,32 +173,24 @@ export function PublicProfilesDirectory() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-8">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.slice(0, 8).map((profile) => (
-                <ProfileDirectoryCard
-                  key={profile.username}
-                  profile={profile}
-                  showClicks
-                />
-              ))}
-            </div>
-
-            <AdRow kind="boxes" max={4} mobileCount={4} />
-
-            {filtered.length > 8 && (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filtered.slice(8).map((profile) => (
-                  <ProfileDirectoryCard
-                    key={profile.username}
-                    profile={profile}
-                    showClicks
-                  />
-                ))}
-              </div>
-            )}
-
-            <AdRow kind="strip" mobileCount={3} />
+          <div className="space-y-7">
+            {Array.from({ length: Math.ceil(filtered.length / 4) }, (_, rowIdx) => {
+              const rowProfiles = filtered.slice(rowIdx * 4, rowIdx * 4 + 4);
+              return (
+                <div key={`row-${rowIdx}`} className="space-y-7">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    {rowProfiles.map((profile) => (
+                      <ProfileDirectoryCard
+                        key={profile.username}
+                        profile={profile}
+                        showClicks
+                      />
+                    ))}
+                  </div>
+                  <SmallAdsRow label="Sponsored" />
+                </div>
+              );
+            })}
           </div>
         )}
       </Container>

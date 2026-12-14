@@ -12,6 +12,7 @@ const FOOTER_GROUPS = [
     links: [
       { label: "Features", href: "/#features" },
       { label: "Who it's for", href: "/#who-its-for" },
+      { label: "Profiles", href: "/profiles" },
       { label: "Templates", href: "/templates" },
   { label: "Themes", href: "/#themes" },
       { label: "Analytics", href: "/#analytics" },

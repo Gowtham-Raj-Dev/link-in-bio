@@ -22,9 +22,9 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <FeaturedProfiles />
       <AdRow kind="strip" />
       <Platforms />
-      <FeaturedProfiles />
       <Audience />
       <AdRow kind="boxes" max={4} />
       <Features />

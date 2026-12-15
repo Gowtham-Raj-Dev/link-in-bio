@@ -95,11 +95,15 @@ export default function RootLayout({
     >
       <head>
         {/* First thing in <head>: apply the saved/system colour mode before anything can paint,
-            so a refresh in dark mode never flashes white. */}
+            so a refresh in dark mode never flashes white. It also keeps watching <html>: if a
+            hydration error ever makes React re-render the whole document, React wipes the
+            attributes this script set (class "dark", color-scheme), and the observer puts them
+            back in a microtask, before the browser paints. window.__lbMode is the chosen mode;
+            ThemeProvider updates it when the user toggles. */}
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;e.classList.toggle('dark',m==='dark');e.style.colorScheme=m;if(location.pathname.indexOf('/u/')===0)e.classList.add('route-profile');}catch(e){}})();`,
+            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;window.__lbMode=m;var a=function(){var w=window.__lbMode,d=w==='dark';if(e.classList.contains('dark')!==d)e.classList.toggle('dark',d);if(e.style.colorScheme!==w)e.style.colorScheme=w;if(location.pathname.indexOf('/u/')===0&&!e.classList.contains('route-profile'))e.classList.add('route-profile');};a();new MutationObserver(a).observe(e,{attributes:true,attributeFilter:['class','style']});}catch(x){}})();`,
           }}
         />
         <link rel="sitemap" type="application/xml" href="https://linkinbio.codelove.in/sitemap.xml" />

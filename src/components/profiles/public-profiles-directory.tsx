@@ -13,13 +13,22 @@ import {
 } from "@/lib/public-profiles";
 
 export function PublicProfilesDirectory() {
-  const [profiles, setProfiles] = useState<PublicProfileEntry[] | null>(() => readCachedProfiles());
-  const [loading, setLoading] = useState(() => readCachedProfiles() === null);
+  // Start exactly like the static HTML (loading, no list). Reading the sessionStorage cache in the
+  // useState initialiser made a refresh within 60 s render different markup than the HTML, so React
+  // threw away the whole page (hydration error #418) and re-rendered <html> without the `dark`
+  // class: the white flash. The cache is applied right after hydration instead.
+  const [profiles, setProfiles] = useState<PublicProfileEntry[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"views" | "recent" | "links">("views");
 
   useEffect(() => {
     let alive = true;
+    const cached = readCachedProfiles();
+    if (cached) {
+      setProfiles(cached);
+      setLoading(false);
+    }
     fetchPublicProfiles()
       .then((list) => {
         if (!alive) return;

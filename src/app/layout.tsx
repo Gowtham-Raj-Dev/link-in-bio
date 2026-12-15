@@ -94,6 +94,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased overflow-x-clip`}
     >
       <head>
+        {/* First thing in <head>: apply the saved/system colour mode before anything can paint,
+            so a refresh in dark mode never flashes white. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;e.classList.toggle('dark',m==='dark');e.style.colorScheme=m;if(location.pathname.indexOf('/u/')===0)e.classList.add('route-profile');}catch(e){}})();`,
+          }}
+        />
         <link rel="sitemap" type="application/xml" href="https://linkinbio.codelove.in/sitemap.xml" />
         {/* A ternary, not `&&`: an empty ID would otherwise render "" into
             <head>, which breaks hydration and drops the stylesheet. */}
@@ -116,12 +124,6 @@ export default function RootLayout({
         {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
       <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
-        {/* Apply the saved/system color mode before paint to avoid a flash. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;e.classList.toggle('dark',m==='dark');e.style.colorScheme=m;if(location.pathname.indexOf('/u/')===0)e.classList.add('route-profile');}catch(e){}})();`,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}

@@ -14,8 +14,8 @@ const FOOTER_GROUPS = [
       { label: "Who it's for", href: "/#who-its-for" },
       { label: "Profiles", href: "/profiles" },
       { label: "Templates", href: "/templates" },
-  { label: "Themes", href: "/#themes" },
-      { label: "MiniSites Builder", href: "https://minisites.codelove.in" },
+      { label: "Themes", href: "/#themes" },
+      { label: "Need a website? MiniSites", href: "https://minisites.codelove.in/?from=linkinbio" },
       { label: "Analytics", href: "/#analytics" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "FAQ", href: "/#faq" },
@@ -27,6 +27,7 @@ const FOOTER_GROUPS = [
       { label: "About", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Community", href: "/community" },
+      { label: "Get help setting up", href: "/help" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -55,6 +56,12 @@ export function Footer() {
               className="mt-5 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
               Create your free page →
+            </Link>
+            <Link
+              href="/help"
+              className="mt-2 block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Need help? We&apos;ll set it up for you →
             </Link>
           </div>
           {FOOTER_GROUPS.map((group) => (

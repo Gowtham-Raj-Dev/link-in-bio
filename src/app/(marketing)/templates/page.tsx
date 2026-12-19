@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/section";
 import { PageHero } from "@/components/marketing/prose";
 import { PublicTemplateGallery } from "@/components/templates/public-template-gallery";
 import { BRAND } from "@/lib/constants";
+import { MINISITES_URL } from "@/lib/help-request";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { TEMPLATES } from "@/lib/templates";
 import { THEMES } from "@/lib/themes";
@@ -98,6 +99,22 @@ export default function TemplatesPage() {
               or see{" "}
               <Link href="/link-in-bio-for-small-business" className="font-medium text-primary hover:underline">
                 link in bio for small business
+              </Link>
+              .
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Need a full website, not just a link page? Pick from 60+ website templates on{" "}
+              <a
+                href={MINISITES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                MiniSites
+              </a>
+              , or{" "}
+              <Link href="/help" className="font-medium text-primary hover:underline">
+                ask us to set up your page for you
               </Link>
               .
             </p>

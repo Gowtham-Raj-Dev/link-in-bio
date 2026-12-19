@@ -7,6 +7,7 @@ import { Prose } from "@/components/marketing/prose";
 import { MiniProfile, SAMPLE_PROFILES } from "@/components/marketing/mini-profile";
 import { BLOG_POSTS } from "@/lib/blog";
 import { BRAND } from "@/lib/constants";
+import { MINISITES_URL } from "@/lib/help-request";
 import { getLandingPage, LANDING_PAGES } from "@/lib/landing-pages";
 import { OG_IMAGE } from "@/lib/seo";
 
@@ -90,6 +91,7 @@ export default async function LandingPageRoute({ params }: Params) {
                 Create your free page <ArrowRight className="h-4 w-4" />
               </Link>
               {/* <a>, not <Link>: a full page load leaves this page's ads behind (no ads on /u/ pages). */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/u/ariacreates"
                 className="inline-flex h-12 items-center rounded-full border border-border bg-card px-7 text-sm font-semibold transition-colors hover:border-primary/50"
@@ -180,6 +182,26 @@ export default async function LandingPageRoute({ params }: Params) {
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-8 rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
+                <h2 className="text-sm font-semibold">Need a full website?</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Build a free multi-section site with contact forms on{" "}
+                  <a
+                    href={MINISITES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    MiniSites
+                  </a>
+                  , or{" "}
+                  <Link href="/help" className="font-medium text-primary hover:underline">
+                    ask us to set it up for you
+                  </Link>
+                  .
+                </p>
+              </div>
 
               <h2 className="mt-8 text-sm font-semibold">Guides</h2>
               <ul className="mt-4 space-y-2.5">

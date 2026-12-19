@@ -7,8 +7,8 @@ import {
   BarChart3,
   Eye,
   Globe,
+  LifeBuoy,
   Link2,
-  Lock,
   MousePointerClick,
   Palette,
   TrendingUp,
@@ -21,6 +21,7 @@ import { useAppData } from "@/hooks/use-app-data";
 import { useAuth } from "@/lib/auth-context";
 import { profileCompletion } from "@/lib/storage";
 import { getTheme } from "@/lib/themes";
+import { MINISITES_URL } from "@/lib/help-request";
 import { timeAgo } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
 import { getFirebaseDb } from "@/lib/firebase";
@@ -318,34 +319,53 @@ export default function OverviewPage() {
         </Card>
       </div>
 
-      {/* MiniSites cross-promotion */}
-      <Card className="border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-              <Globe className="h-3.5 w-3.5" />
-              MiniSites by CodeLove
-            </span>
-            <h3 className="text-lg font-bold tracking-tight">
-              Need a full multi-section website beyond a link list?
-            </h3>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Launch a complete website with product pricing, photo galleries, FAQs, WhatsApp orders &amp; custom HTML/CSS/JS free at minisites.codelove.in.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <a
-              href="https://minisites.codelove.in"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button className="gap-1.5">
-                Build on MiniSites <ArrowUpRight className="h-4 w-4" />
+      <div className={`grid gap-4 ${data.profile.username ? "md:grid-cols-[1.6fr_1fr]" : ""}`}>
+        {/* MiniSites cross-promotion: shown once the user has a profile. */}
+        {data.profile.username && (
+          <Card className="border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6">
+            <div className="flex h-full flex-col gap-4">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Globe className="h-3.5 w-3.5" />
+                  MiniSites by CodeLove
+                </span>
+                <h3 className="text-lg font-bold tracking-tight">Want a full website too?</h3>
+                <p className="max-w-2xl text-sm text-muted-foreground">
+                  Build a free multi-section website with 60+ templates, contact forms and your own
+                  Google &amp; SEO settings on MiniSites.
+                </p>
+              </div>
+              <a href={MINISITES_URL} target="_blank" rel="noopener noreferrer" className="mt-auto">
+                <Button className="w-full gap-1.5 sm:w-auto">
+                  Build on MiniSites <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </a>
+            </div>
+          </Card>
+        )}
+
+        {/* Done-for-you help */}
+        <Card className="p-5 sm:p-6">
+          <div className="flex h-full flex-col gap-4">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                <LifeBuoy className="h-3.5 w-3.5" />
+                Need help?
+              </span>
+              <h3 className="text-lg font-bold tracking-tight">We can set it up for you</h3>
+              <p className="text-sm text-muted-foreground">
+                Tell us what you need and we&apos;ll build your profile or website, then reply on
+                WhatsApp or email.
+              </p>
+            </div>
+            <Link href="/help" className="mt-auto">
+              <Button variant="outline" className="w-full gap-1.5 sm:w-auto">
+                Ask us for help <ArrowRight className="h-4 w-4" />
               </Button>
-            </a>
+            </Link>
           </div>
-        </div>
-      </Card>
+        </Card>
+      </div>
 
       <PrivacyNotice compact />
     </div>

@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Globe,
   LayoutGrid,
+  LifeBuoy,
   Link2,
   LogOut,
   Menu,
@@ -38,8 +39,9 @@ const NAV: Array<{
   { label: "Links", href: "/dashboard/links", icon: Link2 },
   { label: "Themes", href: "/dashboard/themes", icon: Palette },
   { label: "Socials", href: "/dashboard/socials", icon: Share2 },
-  { label: "Mini Sites", href: "https://minisites.codelove.in", icon: Globe, external: true },
+  { label: "Mini Sites", href: "https://minisites.codelove.in/?from=linkinbio", icon: Globe, external: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  { label: "Get help", href: "/help", icon: LifeBuoy },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {

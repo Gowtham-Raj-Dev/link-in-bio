@@ -440,13 +440,15 @@ export const LINK_ICONS = [
   ...BRAND_ICON_NAMES,
 ];
 
-export const NAV_LINKS = [
+// wideOnly links are hidden between 1024 and 1280px (they stay in the phone menu and the footer).
+export const NAV_LINKS: { label: string; href: string; wideOnly?: boolean }[] = [
   { label: "Features", href: "/#features" },
-  { label: "Who it's for", href: "/#who-its-for" },
   { label: "Profiles", href: "/profiles" },
   { label: "Templates", href: "/templates" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "How it works", href: "/#how-it-works", wideOnly: true },
+  { label: "FAQ", href: "/#faq", wideOnly: true },
   { label: "Blog", href: "/blog" },
-  { label: "Community", href: "/community" },
+  // "Who it's for" and "Community" stay in the footer; these two matter more up top.
+  { label: "Need a website?", href: "https://minisites.codelove.in/?from=linkinbio" },
+  { label: "Get help", href: "/help" },
 ];

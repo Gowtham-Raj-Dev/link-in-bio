@@ -131,6 +131,23 @@ function resolveCustomTheme(base: Theme, ct: CustomThemeConfig): Theme {
   };
 }
 
+/**
+ * One solid colour that stands for a profile's page background: the base colour its
+ * theme gradient sits on (every theme background ends with it). The public page paints
+ * <html> with it so the loader and the page around the profile never show the site's own
+ * white or black. A photo background uses the same dark fill the page puts under photos.
+ */
+export function profileCanvasColor(data: AppData): string {
+  const base = getTheme(data.themeId);
+  const theme = data.profile.customTheme?.enabled
+    ? resolveCustomTheme(base, data.profile.customTheme)
+    : base;
+  const bg = data.profile.customBg || theme.background;
+  if (bg.includes("url(")) return "#09090b";
+  const colors = bg.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi);
+  return colors?.[colors.length - 1] ?? (isLightHex(theme.text) ? "#09090b" : "#ffffff");
+}
+
 /** Renders the public-facing bio page. Shared by /u/[username] and previews. */
 export function ProfileView({ data, preview = false, previewDevice = "mobile", skipFontLink = false, viewCount = null, likeCount = null, liked = false, onLike }: ProfileViewProps) {
   const baseTheme = getTheme(data.themeId);

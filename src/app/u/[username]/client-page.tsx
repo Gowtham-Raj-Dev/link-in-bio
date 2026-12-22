@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, UserX } from "lucide-react";
-import { ProfileView } from "@/components/profile/profile-view";
+import { ProfileView, profileCanvasColor } from "@/components/profile/profile-view";
 import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, increment } from "firebase/firestore";
@@ -130,6 +130,40 @@ export function PublicProfileClient({ username }: { username: string }) {
     }
   }, [state, data, decoded]);
 
+  // Paint <html> in the profile's own background colour, and remember it so the boot
+  // script in app/layout.tsx paints it before anything else on the next visit: a dark
+  // profile then never shows a white page (or a light one a black page) while loading.
+  useLayoutEffect(() => {
+    const w = window as Window & { __lbPbg?: string };
+    const root = document.documentElement;
+    const key = `linkinbio:pbg:${decoded}`;
+    const clear = () => {
+      delete w.__lbPbg;
+      root.classList.remove("lb-pbg");
+      root.style.removeProperty("--lb-pbg");
+    };
+    if (state === "missing") {
+      clear();
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // storage blocked
+      }
+      return;
+    }
+    if (state !== "found" || !data) return;
+    const color = profileCanvasColor(data);
+    w.__lbPbg = color;
+    root.style.setProperty("--lb-pbg", color);
+    root.classList.add("lb-pbg");
+    try {
+      localStorage.setItem(key, color);
+    } catch {
+      // storage full or blocked
+    }
+    return clear;
+  }, [state, data, decoded]);
+
   useEffect(() => {
     const w = window as Window & { __clPageFloater?: boolean; __clSyncFloater?: () => void };
     if (state === "found" && data) {
@@ -144,7 +178,7 @@ export function PublicProfileClient({ username }: { username: string }) {
 
   if (state === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -176,7 +210,7 @@ export function PublicProfileClient({ username }: { username: string }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="lb-fade-in flex min-h-screen flex-col">
       <ProfileView
         data={data}
         viewCount={viewCount}

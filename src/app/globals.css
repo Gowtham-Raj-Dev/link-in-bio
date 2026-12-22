@@ -221,6 +221,25 @@ html {
 .route-profile .nf-loader { display: block; }
 .route-profile .nf-page { display: none; }
 
+/* A public profile paints <html> in its own background colour (--lb-pbg, set by the
+   boot script in app/layout.tsx from the last visit, or by the profile page once it
+   loads), so the page never shows the site's white or black around a dark or light
+   profile. On a first visit the colour fades in instead of switching at once. */
+html.lb-pbg {
+  background-color: var(--lb-pbg);
+  transition: background-color 0.35s ease;
+}
+html.lb-pbg body { background: transparent; }
+.lb-fade-in { animation: lb-fade-in 0.35s ease both; }
+@keyframes lb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lb-pbg { transition: none; }
+  .lb-fade-in { animation: none; }
+}
+
 /* Public profile link buttons. */
 .profile-link {
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;

@@ -102,11 +102,13 @@ export default function RootLayout({
             ThemeProvider updates it when the user toggles. On a profile link (/u/name) it also
             paints <html> in that profile's background colour saved on the last visit
             (window.__lbPbg, see u/[username]/client-page.tsx), so a dark profile never opens
-            on a white page while it loads. */}
+            on a white page while it loads. If an account was signed in on the last visit
+            (localStorage linkinbio:me, written by lib/auth-context.tsx) it adds class lb-in, which
+            hides the "Log in / Start free" buttons until Firebase answers (globals.css). */}
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;window.__lbMode=m;try{var p=location.pathname.match(/^\\/u\\/([^\\/]+)/);if(p){var c=localStorage.getItem('linkinbio:pbg:'+decodeURIComponent(p[1]).toLowerCase());if(c)window.__lbPbg=c;}}catch(y){}var a=function(){var w=window.__lbMode,d=w==='dark',c=window.__lbPbg;if(e.classList.contains('dark')!==d)e.classList.toggle('dark',d);if(e.style.colorScheme!==w)e.style.colorScheme=w;if(location.pathname.indexOf('/u/')===0&&!e.classList.contains('route-profile'))e.classList.add('route-profile');if(c){if(e.style.getPropertyValue('--lb-pbg')!==c)e.style.setProperty('--lb-pbg',c);if(!e.classList.contains('lb-pbg'))e.classList.add('lb-pbg');}};a();new MutationObserver(a).observe(e,{attributes:true,attributeFilter:['class','style']});}catch(x){}})();`,
+            __html: `(function(){try{var k='linkinbio:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;window.__lbMode=m;try{window.__lbIn=!!localStorage.getItem('linkinbio:me');}catch(z){}try{var p=location.pathname.match(/^\\/u\\/([^\\/]+)/);if(p){var c=localStorage.getItem('linkinbio:pbg:'+decodeURIComponent(p[1]).toLowerCase());if(c)window.__lbPbg=c;}}catch(y){}var a=function(){var w=window.__lbMode,d=w==='dark',c=window.__lbPbg,i=!!window.__lbIn;if(e.classList.contains('lb-in')!==i)e.classList.toggle('lb-in',i);if(e.classList.contains('dark')!==d)e.classList.toggle('dark',d);if(e.style.colorScheme!==w)e.style.colorScheme=w;if(location.pathname.indexOf('/u/')===0&&!e.classList.contains('route-profile'))e.classList.add('route-profile');if(c){if(e.style.getPropertyValue('--lb-pbg')!==c)e.style.setProperty('--lb-pbg',c);if(!e.classList.contains('lb-pbg'))e.classList.add('lb-pbg');}};a();new MutationObserver(a).observe(e,{attributes:true,attributeFilter:['class','style']});}catch(x){}})();`,
           }}
         />
         <link rel="sitemap" type="application/xml" href="https://linkinbio.codelove.in/sitemap.xml" />

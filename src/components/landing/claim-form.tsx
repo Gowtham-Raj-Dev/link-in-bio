@@ -28,11 +28,12 @@ export function ClaimForm({
   onGradient?: boolean;
   className?: string;
 }) {
-  const { user } = useAuth();
+  const { user, hint } = useAuth();
   const router = useRouter();
   const [value, setValue] = useState("");
 
-  if (user) {
+  // hint = signed in on the last visit, while Firebase is still loading
+  if (user || hint) {
     return (
       <div className={className}>
         <Link
@@ -57,7 +58,7 @@ export function ClaimForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={className}>
+    <form onSubmit={handleSubmit} className={cn("lb-signed-out", className)}>
       <label htmlFor={id} className="sr-only">
         Choose a username for your link in bio page
       </label>

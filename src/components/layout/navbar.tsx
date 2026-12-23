@@ -12,7 +12,9 @@ import { NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const { user } = useAuth();
+  const { user: signedIn, hint } = useAuth();
+  // while Firebase loads, the account from the last visit: no "Log in" flash before the avatar
+  const user = signedIn ?? hint;
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -62,11 +64,11 @@ export function Navbar() {
                 <>
                   <Link
                     href="/login"
-                    className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
+                    className="lb-signed-out hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
                   >
                     Log in
                   </Link>
-                  <Link href="/login?tab=signup" className="hidden sm:block">
+                  <Link href="/login?tab=signup" className="lb-signed-out hidden sm:block">
                     <Button size="sm">Start free</Button>
                   </Link>
                 </>

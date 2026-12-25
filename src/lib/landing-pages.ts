@@ -589,6 +589,411 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: ["link-in-bio-for-instagram", "bio-link-maker", "link-in-bio-with-analytics"],
   },
+  {
+    slug: "link-in-bio-for-tiktok",
+    label: "Link in bio for TikTok",
+    keyword: "link in bio for TikTok",
+    alsoFor: ["TikTok bio link", "TikTok link in bio free", "how to add link in TikTok bio"],
+    title: "Link in Bio for TikTok: One Link for Everything",
+    description:
+      "A free link in bio for TikTok: one bio link that opens your YouTube, Instagram, shop and WhatsApp. How to add it and what to put on it.",
+    h1: "Link in bio for TikTok: send viewers everywhere from one link",
+    intro:
+      "TikTok gives your profile room for a single website link, and some accounts do not see the field until they switch to a business account. That one link is precious. Point it at a LinkinBio page and a viewer who liked your video can reach your YouTube channel, Instagram, shop or WhatsApp in one more tap.",
+    sections: [
+      {
+        heading: "How to add a link to your TikTok bio",
+        body: [
+          "Open TikTok, go to your profile and tap Edit profile. If you see a Website field, paste your LinkinBio address (linkinbio.codelove.in/u/yourname) and save. It shows as a tappable link under your bio.",
+          "If there is no Website field, TikTok has not enabled it for your account yet. Switching to a free business account in Settings usually adds it. Until then, write your link in your bio text and say \"link in bio\" in your videos so viewers know where to look.",
+        ],
+      },
+      {
+        heading: "What TikTok creators put on their page",
+        body: [
+          "Short videos make people curious. Your page should answer \"where can I see more?\" in the first screen:",
+        ],
+        bullets: [
+          "Your YouTube channel, with your latest long video playing on the page",
+          "Instagram and Threads, as social icons along the top",
+          "The product, outfit or tool from your latest video",
+          "A WhatsApp or email link for collabs and brand deals",
+          "A TikTok icon, so visitors who found you elsewhere can follow you there",
+        ],
+      },
+      {
+        heading: "Keep the page in step with your videos",
+        body: [
+          "When a video takes off, move the link it mentions to the top of your page and give it a short animation so it stands out. Your TikTok bio never changes, only the page behind it, so there is nothing to re-edit on TikTok.",
+          "Check your dashboard the day after a big video. The click count next to each link shows what those new viewers actually opened.",
+        ],
+      },
+    ],
+    steps: [
+      "Sign up free and pick a username that matches your TikTok handle.",
+      "Add your YouTube video, social icons and the links from your recent videos.",
+      "Pick a template and copy your page link.",
+      "Paste it in the Website field under Edit profile on TikTok.",
+    ],
+    faqs: [
+      {
+        question: "Why can't I add a link to my TikTok bio?",
+        answer:
+          "TikTok only shows the Website field to some accounts. Switching to a free business account in your TikTok settings usually adds it.",
+      },
+      {
+        question: "Can I add a TikTok icon to my LinkinBio page?",
+        answer:
+          "Yes. TikTok is one of the built-in social icons, along with Instagram, YouTube, WhatsApp, Telegram and more.",
+      },
+      {
+        question: "Can TikTok videos play on my page?",
+        answer:
+          "Not today. YouTube and Spotify links play on your page; a TikTok link shows as a normal button that opens TikTok.",
+      },
+      {
+        question: "Is it free?",
+        answer: "Yes. LinkinBio is free with unlimited links and no credit card.",
+      },
+    ],
+    related: ["link-in-bio-for-influencers", "link-in-bio-for-youtube", "link-in-bio-for-instagram"],
+  },
+  {
+    slug: "link-in-bio-for-musicians",
+    label: "Link in bio for musicians",
+    keyword: "link in bio for musicians",
+    alsoFor: ["musician link in bio", "Spotify link in bio", "link in bio for singers and bands"],
+    title: "Link in Bio for Musicians: Spotify on Your Page",
+    description:
+      "A free link in bio for musicians, singers and bands. Spotify tracks and YouTube videos play on your page, next to shows, merch and booking.",
+    h1: "Link in bio for musicians: let fans hear you first",
+    intro:
+      "A fan who taps your bio link wants to hear you, not read a list. On a LinkinBio page, a Spotify track, album or playlist link becomes a player right on the page, and a YouTube link becomes a video. Below it you add your shows, merch, music classes and booking contact, all free.",
+    sections: [
+      {
+        heading: "Music that plays on the page",
+        body: [
+          "Paste a link from open.spotify.com for a track, album, playlist or artist, and LinkinBio shows the Spotify player on your page. A YouTube video link plays the same way. Fans can listen without leaving, then follow you on the app they prefer.",
+          "A link to the Spotify or YouTube home page, or to any other site, stays a normal button, so you can still link Apple Music, JioSaavn, SoundCloud or Bandcamp.",
+        ],
+      },
+      {
+        heading: "A layout that works for most artists",
+        body: ["Group your links with section headers so fans find things fast:"],
+        bullets: [
+          "Listen: your newest release as a Spotify player, then other streaming links",
+          "Watch: your latest music video or live session",
+          "Shows: upcoming gig dates or a ticket link",
+          "Learn: music classes or online lessons, if you teach",
+          "Book me: WhatsApp or email for events and collaborations",
+          "Merch or a support page",
+        ],
+      },
+      {
+        heading: "Make release day easy",
+        body: [
+          "On release day, put the new track at the top and add a pulse or bounce animation so it is the first thing fans see. Upload a background photo from your cover art so the page matches the release, and switch it back afterwards.",
+          "Print the QR code from your dashboard on posters and gig flyers so people in the crowd can find your music before they forget your name.",
+        ],
+      },
+    ],
+    steps: [
+      "Sign up free and use your artist or band name as your username.",
+      "Paste your newest Spotify or YouTube link so it plays on your page.",
+      "Add section headers for Listen, Shows and Book me, then your links.",
+      "Put your link in your Instagram, YouTube and Spotify profiles, and on posters as a QR code.",
+    ],
+    faqs: [
+      {
+        question: "Can Spotify songs play on my link in bio page?",
+        answer:
+          "Yes. Spotify track, album, playlist and artist links from open.spotify.com show as a Spotify player on your page.",
+      },
+      {
+        question: "Can I link other music apps?",
+        answer:
+          "Yes. Any link works as a button, so you can add Apple Music, JioSaavn, SoundCloud, Bandcamp or your own site.",
+      },
+      {
+        question: "Can I see which song link fans tap most?",
+        answer: "Yes. The dashboard shows a click count next to each link and your total page views.",
+      },
+      {
+        question: "Does it cost anything for bands?",
+        answer: "No. LinkinBio is free for everyone, including bands and labels, during early access.",
+      },
+    ],
+    related: ["link-in-bio-for-youtube", "link-in-bio-qr-code", "link-in-bio-for-influencers"],
+  },
+  {
+    slug: "link-in-bio-qr-code",
+    label: "Link in bio QR code",
+    keyword: "link in bio QR code",
+    alsoFor: ["QR code for all my links", "QR code for Instagram and WhatsApp", "bio link QR code free"],
+    title: "Link in Bio QR Code: Free QR for Your Links Page",
+    description:
+      "Get a free link in bio QR code: one scan opens a page with your WhatsApp, Instagram, menu and payment links. Download it and print it anywhere.",
+    h1: "Link in bio QR code: one scan for all your links",
+    intro:
+      "A normal QR code opens one thing. A link in bio QR code opens your LinkinBio page, which holds everything: WhatsApp, Instagram, your menu, location, payment link and reviews. LinkinBio makes the QR code for you, free, and because it points at your page, you can change your links later without reprinting it.",
+    sections: [
+      {
+        heading: "Where to find your QR code",
+        body: [
+          "After you pick a username, open Profile in your dashboard. Next to your page link there is a QR code button. Tap it to see your code, then use Download to save it as an image you can print or share.",
+          "The code holds your page address, linkinbio.codelove.in/u/yourname. Anyone who scans it with a phone camera lands on your page.",
+        ],
+      },
+      {
+        heading: "Why a QR code for a links page beats one for a single link",
+        body: [
+          "Printed things last for months. If your QR code opens one Instagram post or one price list, it goes out of date. A QR code that opens your link in bio page stays useful, because you update the page, not the code.",
+        ],
+        bullets: [
+          "Change your menu or offer without reprinting",
+          "Give people a choice: chat, follow, pay or get directions",
+          "See how many people visited, and which links they tapped",
+        ],
+      },
+      {
+        heading: "Good places to print it",
+        body: [
+          "Shop counters and billing desks, product packaging and thank-you cards, visiting cards, event standees, posters and gig flyers, restaurant tables and the last slide of a talk. Add a short line next to it, such as \"Scan to order on WhatsApp\", so people know why they should scan.",
+          "Print it at least 2 to 3 cm wide on a plain light background, and test it with a couple of phones before printing a large batch.",
+        ],
+      },
+    ],
+    steps: [
+      "Create your free page and add your links.",
+      "Open Profile in the dashboard and tap the QR code button next to your link.",
+      "Download the QR code image.",
+      "Print it with a short call to action, and scan it once to test.",
+    ],
+    faqs: [
+      {
+        question: "Is the QR code free?",
+        answer: "Yes. Every LinkinBio page gets a QR code at no cost, and there is no limit on scans.",
+      },
+      {
+        question: "If I change my links, do I need a new QR code?",
+        answer:
+          "No. The code opens your page, so changes to your links show up for everyone who scans it. Only changing your username changes the address.",
+      },
+      {
+        question: "Can I see how many people scanned it?",
+        answer:
+          "Scans are counted as page views in your dashboard, together with visits from your social bios.",
+      },
+      {
+        question: "Can I put my WhatsApp in the QR code?",
+        answer:
+          "Yes. Add your wa.me link to your page as a button and a WhatsApp icon. People who scan see it straight away.",
+      },
+    ],
+    related: ["link-in-bio-for-small-business", "whatsapp-link-in-bio", "link-in-bio-for-musicians"],
+  },
+  {
+    slug: "link-in-bio-for-freelancers",
+    label: "Link in bio for freelancers",
+    keyword: "link in bio for freelancers",
+    alsoFor: ["portfolio link in bio", "freelancer portfolio link", "one link for portfolio and resume"],
+    title: "Link in Bio for Freelancers and Portfolios",
+    description:
+      "A free link in bio for freelancers: portfolio, résumé, LinkedIn, past work and a book-a-call link on one page you can send to any client.",
+    h1: "Link in bio for freelancers: your portfolio in one link",
+    intro:
+      "Clients rarely open five attachments. Designers, writers, editors, photographers and developers who freelance need one link that shows their best work, how to hire them and proof that they are good. A LinkinBio page does that for free, and it looks finished even if you never built a portfolio website.",
+    sections: [
+      {
+        heading: "What to put on a freelancer page",
+        body: [
+          "Order your links the way a client thinks: what do you do, can I see it, how do I hire you?",
+        ],
+        bullets: [
+          "A one-line bio that names your service and who it is for",
+          "Portfolio links: Behance, Dribbble, a Google Drive folder, GitHub or case studies",
+          "Your résumé as a PDF link",
+          "LinkedIn and other professional profiles as icons",
+          "A \"Book a call\" or WhatsApp link for new enquiries",
+          "Client reviews or a testimonial post",
+        ],
+      },
+      {
+        heading: "Look professional in every message",
+        body: [
+          "Pick a quiet template, use a clear photo or your logo, and keep link titles short and specific: \"Logo projects 2026\" works better than \"My work\". Add section headers such as Work, About and Hire me so the page reads like a small portfolio.",
+          "Send the same link in proposals, cold emails, your email signature and your Instagram or X bio. When you finish a new project, add it at the top and every place that links to your page shows it.",
+        ],
+      },
+      {
+        heading: "Know when a client looked",
+        body: [
+          "Your dashboard shows page views and clicks on each link. If you sent a proposal in the morning and your portfolio link gets taps that afternoon, it is a good moment to follow up.",
+        ],
+      },
+    ],
+    steps: [
+      "Sign up free and use your name or studio name as your username.",
+      "Write a one-line bio that says what you do and for whom.",
+      "Add your portfolio, résumé, LinkedIn and a book-a-call link under clear headers.",
+      "Use the link in proposals, your email signature and your social bios.",
+    ],
+    faqs: [
+      {
+        question: "Can a link in bio page replace a portfolio website?",
+        answer:
+          "For many freelancers it is enough to start: it links to your best work, résumé and contact. If you later want a multi-section site, CodeLove MiniSites is free too.",
+      },
+      {
+        question: "Can I link a PDF résumé?",
+        answer:
+          "Yes. Upload your PDF to Google Drive or any file host, set it to view-only for anyone with the link, and add that link as a button.",
+      },
+      {
+        question: "Can I set the title Google shows for my page?",
+        answer:
+          "Yes. Settings has a meta title and description for your page, used when it appears in search results and link previews.",
+      },
+      {
+        question: "Is it free?",
+        answer: "Yes, with unlimited links and no credit card.",
+      },
+    ],
+    related: ["link-in-bio-for-students", "bio-link-maker", "link-in-bio-with-analytics"],
+  },
+  {
+    slug: "link-in-bio-for-influencers",
+    label: "Link in bio for influencers",
+    keyword: "link in bio for influencers",
+    alsoFor: ["influencer link in bio", "link in bio for brand collabs", "affiliate links in bio"],
+    title: "Link in Bio for Influencers: Collabs and Picks",
+    description:
+      "A free link in bio for influencers: brand collabs, affiliate picks, discount codes, your latest reel and a contact for brands, on one page.",
+    h1: "Link in bio for influencers: one page for collabs, picks and brands",
+    intro:
+      "Every post you make sends people to the same place: your bio link. For an influencer that link has two audiences. Followers want the products, codes and content you mention. Brands want to see who you are and how to reach you. A LinkinBio page serves both from one link, free.",
+    sections: [
+      {
+        heading: "Links that work for followers",
+        body: [
+          "Keep the top of the page for what you posted this week. Followers arrive from a specific reel or story, so the link they are looking for should be the first button they see.",
+        ],
+        bullets: [
+          "Current collab or campaign link, at the top with a short animation",
+          "Affiliate picks, grouped under a header like \"My picks\"",
+          "Discount codes written into the link title, such as \"10% off with AARU10\"",
+          "Your latest YouTube video playing on the page",
+        ],
+      },
+      {
+        heading: "A section for brands",
+        body: [
+          "Add a header called \"Work with me\" lower on the page. Under it, link your media kit as a PDF, a few past collaborations and a business email or WhatsApp link. A brand manager who checks your profile can then contact you without searching.",
+          "Set your page's meta title and description in Settings so the link preview looks tidy when you send it in a pitch email.",
+        ],
+      },
+      {
+        heading: "Show results with real numbers",
+        body: [
+          "Your dashboard counts page views and the clicks on each link. After a campaign, note how many taps the brand's link got and share that number in your report. It is a simple, honest result brands appreciate.",
+          "Remember to label paid partnerships and affiliate links the way your platform and local rules ask, both in your posts and in your link titles.",
+        ],
+      },
+    ],
+    steps: [
+      "Sign up free and pick a username that matches your handle.",
+      "Add your current collab, affiliate picks and discount codes at the top.",
+      "Add a Work with me section with your media kit and business contact.",
+      "Paste your link in your Instagram, YouTube and TikTok bios.",
+    ],
+    faqs: [
+      {
+        question: "Can I add affiliate links?",
+        answer:
+          "Yes. Any link can be a button. Group affiliate links under a header and label them clearly as affiliate links.",
+      },
+      {
+        question: "Can I see how many clicks a brand link got?",
+        answer: "Yes. Each link shows its own click count in your dashboard.",
+      },
+      {
+        question: "Does LinkinBio take a cut of my earnings?",
+        answer: "No. LinkinBio is free and does not handle payments or take commission on your links.",
+      },
+      {
+        question: "Can I change the collab link every week?",
+        answer: "Yes. Edit or reorder links any time and the change is live as soon as you save.",
+      },
+    ],
+    related: ["link-in-bio-for-instagram", "link-in-bio-for-tiktok", "link-in-bio-with-analytics"],
+  },
+  {
+    slug: "link-in-bio-for-students",
+    label: "Link in bio for students",
+    keyword: "link in bio for students",
+    alsoFor: ["student portfolio link", "link in bio for developers", "GitHub and resume in one link"],
+    title: "Link in Bio for Students: Résumé and GitHub",
+    description:
+      "A free link in bio for students and developers: GitHub, projects, résumé and LinkedIn on one link for placements, internships and hackathons.",
+    h1: "Link in bio for students: résumé, projects and GitHub in one link",
+    intro:
+      "Placement forms, internship applications, hackathon sign-ups and LinkedIn messages all ask for links. Instead of pasting four of them every time, students can share one LinkinBio page with their résumé, GitHub, projects and LinkedIn. It is free, it takes a few minutes, and there is a developer-style template that suits a tech profile.",
+    sections: [
+      {
+        heading: "What recruiters look for",
+        body: [
+          "A recruiter spends very little time on each profile. Make the important things one tap away:",
+        ],
+        bullets: [
+          "Your résumé as a PDF link, at the top",
+          "GitHub and LinkedIn as social icons",
+          "Two or three projects with a live demo or repository link each",
+          "Certificates, hackathon results or a published article",
+          "An email link for interview calls",
+        ],
+      },
+      {
+        heading: "Make projects easy to understand",
+        body: [
+          "Give each project link a title that says what it does, such as \"Expense tracker app (React)\" rather than \"Project 1\". Use section headers like Projects, Achievements and Contact so the page reads like a short portfolio.",
+          "Choose the terminal-style or a minimal template for a clean, technical look, or pick a colourful one if you are applying for design or media roles.",
+        ],
+      },
+      {
+        heading: "One link for every application",
+        body: [
+          "Put your LinkinBio link on your résumé header, in your LinkedIn featured section, your GitHub profile README and your email signature. When you finish a new project or update your résumé, change the page once and every application points to the newest version.",
+        ],
+      },
+    ],
+    steps: [
+      "Sign up free with Google and use your name as your username.",
+      "Add your résumé link, then GitHub and LinkedIn as social icons.",
+      "Add your best projects under a Projects header.",
+      "Put the link on your résumé and in every application form.",
+    ],
+    faqs: [
+      {
+        question: "Is LinkinBio free for students?",
+        answer: "Yes. It is free for everyone, with no credit card needed.",
+      },
+      {
+        question: "Can I add GitHub and LinkedIn icons?",
+        answer: "Yes. GitHub and LinkedIn are built-in social icons, along with X, Telegram and others.",
+      },
+      {
+        question: "How do I share my résumé?",
+        answer:
+          "Upload the PDF to Google Drive, set it to view for anyone with the link, and add that link as a button on your page.",
+      },
+      {
+        question: "Can I use it on my printed résumé?",
+        answer:
+          "Yes. Print your short page link, or the QR code from your dashboard, so an interviewer can open your projects from paper.",
+      },
+    ],
+    related: ["link-in-bio-for-freelancers", "bio-link-maker", "link-in-bio-qr-code"],
+  },
 ];
 
 export function getLandingPage(slug: string) {

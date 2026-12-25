@@ -100,8 +100,10 @@ export const SITE_JSON_LD = {
       url: BRAND.url,
       name: BRAND.name,
       alternateName: [
+        "Free Link in Bio – Linktree Alternative",
         "Link in Bio",
         "Free Link in Bio",
+        "Free Linktree Alternative",
         "Link in Bio India",
         `${BRAND.name} by CodeLove`,
         "Link in Bio by CodeLove",

@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/seo";
 // lastModified is a real date per page, not the build time: Google stops
 // trusting lastmod when every URL claims to change on every deploy.
 // Bump SITE_UPDATED when the home or keyword pages change meaningfully.
-const SITE_UPDATED = "2026-11-24";
+const SITE_UPDATED = "2026-12-25";
 const LEGAL_UPDATED = "2026-10-01";
 
 export default function sitemap(): MetadataRoute.Sitemap {

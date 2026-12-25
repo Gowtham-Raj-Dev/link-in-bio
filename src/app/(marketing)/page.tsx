@@ -13,8 +13,11 @@ import { Cta } from "@/components/landing/cta";
 import { Guides } from "@/components/landing/guides";
 import { UseCases } from "@/components/landing/use-cases";
 import { HOME_JSON_LD } from "@/lib/seo";
+import { BRAND } from "@/lib/constants";
 
 export const metadata: Metadata = {
+  // Absolute: the layout's title template must not add a second brand suffix.
+  title: { absolute: BRAND.seoTitle },
   alternates: { canonical: "/" },
 };
 

@@ -12,7 +12,6 @@ Use LinkinBio when you need:
 - [Templates](https://linkinbio.codelove.in/templates): Browse 24 ready-made link-in-bio templates for creators, businesses, developers, and artists.
 - [Full AI Reference](https://linkinbio.codelove.in/llms-full.txt): Complete Markdown index of every theme, template, use-case guide, and blog article.
 - [Blog](https://linkinbio.codelove.in/blog): Step-by-step guides on Instagram bio links, WhatsApp links, and conversion tips.
-- [Community](https://linkinbio.codelove.in/community): Feature requests, reviews, and feedback synced with codelove.in.
 - [About](https://linkinbio.codelove.in/about) · [Contact](https://linkinbio.codelove.in/contact) · [Privacy](https://linkinbio.codelove.in/privacy) · [Terms](https://linkinbio.codelove.in/terms)
 
 ## Use-Case Pages
